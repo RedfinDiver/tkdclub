@@ -2,9 +2,6 @@
 <form addfieldprefix="Redfindiver\Component\Tkdclub\Administrator\Field">
         
         <field
-            name="id" type="text" default="0" filter="safehtml" hidden="true" />
-        
-        <field
             name="group" type="list" required="true"
             id="group"
             label="COM_TKDCLUB_PLEASE_SELECT"

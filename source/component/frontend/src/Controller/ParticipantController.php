@@ -68,7 +68,10 @@ class ParticipantController extends FormController
             throw new \Exception($model->getError(), 500);
         }
 
-        if (!$model->validate($form, $data)) {
+        // Contains only filtered values of fields that are defined in the form
+        $validData = $model->validate($form, $data);
+
+        if ($validData === false) {
             $errors = $model->getErrors();
 
             foreach ($errors as $error) {
@@ -91,7 +94,7 @@ class ParticipantController extends FormController
         }
 
         // Preprocess the data
-        $data = $this->preprocessData($data);
+        $data = $this->preprocessData($validData);
 
         // Everything is fine, saving to the database
         try
