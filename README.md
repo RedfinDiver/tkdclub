@@ -1,6 +1,6 @@
 # TKD-Club
 
-is a Joomla 5 Extension to manage Taekwondo-Clubs, especially in Austria.
+is a Joomla 5 and 6 Extension to manage Taekwondo-Clubs, especially in Austria.
 It has several functions built in e.g. member-, class-, promotion management and much more.
 
 You can find more information about it (sorry, german language only) at 
@@ -73,7 +73,7 @@ This will leave you with a development setup which has
 127.0.0.1 mailhog.local
 ```
 
-- Set download link for Joomla in `./config/install.sh` on line 4. Note: tkdclub will only work on Joomla 4/5
+- Set download link for Joomla in `./config/install.sh` on line 4. Note: tkdclub will only work on Joomla 5/6
 
 ## Other tooling
 
@@ -112,6 +112,6 @@ Will discover the symlinked tkdclub-extensions in the Joomla application. You ne
 
 Use the build.xml for automated building of the entire "tkdclub" - Package or for a single extension. I use vscode "Ant Target Runner" - Extension ([Link](https://marketplace.visualstudio.com/items?itemName=nickheap.vscode-ant)) for this purpose, works quite well for me.
 
-The .zip files are installable in every Joomla 5 site.
+The .zip files are installable in every Joomla 5 and Joomla 6 site.
 
 Happy coding!
