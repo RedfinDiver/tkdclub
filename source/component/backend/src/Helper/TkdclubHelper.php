@@ -121,7 +121,7 @@ class TkdclubHelper
                 return $memberlist[$ids];
                 break;
 
-            case 'string';
+            case 'string':
                 $ids = json_decode($ids);
                 break;
 
