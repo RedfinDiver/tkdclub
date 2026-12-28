@@ -9,6 +9,7 @@ namespace Redfindiver\Component\Tkdclub\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\Language\Text;
 
@@ -21,9 +22,17 @@ class ExportController extends FormController
 	 * @param	string	$name	The name of the file to write
 	 * 
 	 * @return	void
+	 *
+	 * @throws	NotAllowed	if the user is not allowed to edit the data
 	 */
 	protected function writeFile($model, $name)
 	{
+		// The export contains the same data as the edit forms, so it needs the same permission
+		if (!$this->app->getIdentity()->authorise('core.edit', 'com_tkdclub'))
+		{
+			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
 		$rows = $this->getContent($model);
 
 		$this->setHeaders($name);
