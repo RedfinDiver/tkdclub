@@ -51,19 +51,19 @@
             <replace path="/extension/files/file[@id='com_tkdclub']/text()"
                     withText="com_tkdclub_v${version_component}.zip" />
 
-            <replace path="/extension/files/file[@id='plg_gradeupdate']/text()"
+            <replace path="/extension/files/file[@id='gradeupdate' and @group='content']/text()"
                     withText="plg_content_gradeupdate_v${version_plg_gradeupdate}.zip" />
 
-            <replace path="/extension/files/file[@id='plg_tkdclubmember']/text()"
+            <replace path="/extension/files/file[@id='tkdclubmember' and @group='user']/text()"
                     withText="plg_user_tkdclubmember_v${version_plg_tkdclubmember}.zip" />
 
-            <replace path="/extension/files/file[@id='plg_bdreminder_cli']/text()"
+            <replace path="/extension/files/file[@id='bdreminder' and @group='console']/text()"
                     withText="plg_console_bdreminder_v${version_plg_bdreminder_cli}.zip" />
 
-            <replace path="/extension/files/file[@id='plg_bdreminder_task']/text()"
+            <replace path="/extension/files/file[@id='bdreminder' and @group='task']/text()"
                     withText="plg_task_bdreminder_v${version_plg_bdreminder_task}.zip" />
             
-            <replace path="/extension/files/file[@id='plg_webservices_tkdclub']/text()"
+            <replace path="/extension/files/file[@id='tkdclub' and @group='webservices']/text()"
                     withText="plg_webservices_tkdclub_v${version_plg_webservice}.zip" />
                                        
         </xmltask>
