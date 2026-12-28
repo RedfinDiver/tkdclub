@@ -90,8 +90,18 @@ class MemberController extends FormController
         $app = Factory::getApplication();
         $input = $app->input;
         $file_path = $input->getString('file_path', '');
-        $file_name = $input->getString('file_name', '');
         $member_id = $input->getInt('id', 0);
+
+        // Never trust a path from the request: it must belong to this member
+        $file_name = $this->getModel()->getAttachmentName($member_id, $file_path);
+
+        if ($file_name === false)
+        {
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', ''), 'error');
+            $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
+
+            return false;
+        }
 
         // Check for existing file
         if (!$this->checkFile($file_path, $member_id))
@@ -138,8 +148,18 @@ class MemberController extends FormController
         $app = Factory::getApplication();
         $input = $app->input;
         $file_path = $input->getString('file_path', '');
-        $file_name = $input->getString('file_name', '');
         $member_id = $input->getInt('id', 0);
+
+        // Never trust a path from the request: it must belong to this member
+        $file_name = $this->getModel()->getAttachmentName($member_id, $file_path);
+
+        if ($file_name === false)
+        {
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', ''), 'error');
+            $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
+
+            return false;
+        }
 
         // Check for existing file
         if (!$this->checkFile($file_path, $member_id))

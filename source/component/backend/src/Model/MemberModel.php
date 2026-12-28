@@ -200,6 +200,28 @@ class MemberModel extends AdminModel
     }
 
     /**
+     * Method to get the original filename of an attachment, but only if the
+     * given path is really stored as an attachment of the given member
+     *
+     * @param   INT      $member_id     member id in database
+     * @param   STRING   $file_path     full file path to look for
+     *
+     * @return  mixed    STRING original filename
+     *                   FALSE  if the path is not an attachment of this member
+     */
+    public function getAttachmentName($member_id, $file_path)
+    {
+        $attachments = $this->getAttachments($member_id);
+
+        if (!is_array($attachments) || !array_key_exists($file_path, $attachments))
+        {
+            return false;
+        }
+
+        return $attachments[$file_path];
+    }
+
+    /**
 	 * Method to set the attachments field in the database
      * 
      * @param   INT      $member_id     integer for member_id
