@@ -95,7 +95,9 @@
     <target name="zipComponent">
         <!-- copy all files to build directory -->
         <copy todir="${build}">
-            <fileset dir="${basedir}/source/component/"/>
+            <!-- never pack uploaded member attachments, only the protecting .htaccess -->
+            <fileset dir="${basedir}/source/component/" excludes="backend/attachments/**"/>
+            <fileset dir="${basedir}/source/component/" includes="backend/attachments/.htaccess"/>
         </copy>
         <!-- get the version number from the manifest -->
         <property name="manifest" value="${build}/backend/tkdclub.xml"/>

@@ -2,3 +2,6 @@
 /zips/
 *Joomla*
 /.data/
+# uploaded member attachments, only the protecting .htaccess belongs to the repo
+/source/component/backend/attachments/*
+!/source/component/backend/attachments/.htaccess
