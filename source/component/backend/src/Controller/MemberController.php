@@ -60,7 +60,12 @@ class MemberController extends FormController
         Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
 
         // saving the item id in variable for proper redirect later on
-        $recordId = $this->input->get('id', null);
+        $recordId = $this->input->getInt('id', 0);
+
+        if (!$this->checkAttachmentAccess($recordId))
+        {
+            return false;
+        }
         
         // calling the Model with upload functionality
         $this->getModel()->uploadfile();
@@ -90,6 +95,11 @@ class MemberController extends FormController
         $input = $app->input;
         $file_path = $input->getString('file_path', '');
         $member_id = $input->getInt('id', 0);
+
+        if (!$this->checkAttachmentAccess($member_id))
+        {
+            return false;
+        }
 
         // Never trust a path from the request: it must belong to this member
         $file_name = $this->getModel()->getAttachmentName($member_id, $file_path);
@@ -149,6 +159,11 @@ class MemberController extends FormController
         $file_path = $input->getString('file_path', '');
         $member_id = $input->getInt('id', 0);
 
+        if (!$this->checkAttachmentAccess($member_id))
+        {
+            return false;
+        }
+
         // Never trust a path from the request: it must belong to this member
         $file_name = $this->getModel()->getAttachmentName($member_id, $file_path);
 
@@ -173,6 +188,27 @@ class MemberController extends FormController
         $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
 
         return true;
+    }
+
+    /**
+     * Only users who are allowed to edit the member have access to the attachments,
+     * others are redirected to the list of members
+     *
+     * @param   int      $member_id     member id in database
+     *
+     * @return  boolean  true if access is allowed, false otherwise
+     */
+    protected function checkAttachmentAccess($member_id)
+    {
+        if ($this->allowEdit(['id' => $member_id]))
+        {
+            return true;
+        }
+
+        $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
+        $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=members', false));
+
+        return false;
     }
 
     /*
