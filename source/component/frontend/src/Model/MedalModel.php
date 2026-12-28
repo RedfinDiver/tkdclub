@@ -16,6 +16,24 @@ use Joomla\CMS\Form\Form;
 class MedalModel extends \Redfindiver\Component\Tkdclub\Administrator\Model\MedalModel
 {
     /**
+     * Fields of the backend form which must not be set by users in the frontend
+     */
+    private const ADMIN_FIELDS = ['id', 'state', 'created', 'created_by', 'modified', 'modified_by'];
+
+    /**
+     * Method to auto-populate the model state.
+     *
+     * @return  void
+     */
+    protected function populateState()
+    {
+        parent::populateState();
+
+        // The frontend only adds new medals, so ignore an id from the request
+        $this->setState($this->getName() . '.id', 0);
+    }
+
+    /**
 	 * Method for getting the form from the model.
 	 *
 	 * @param   array    $data      Data for the form.
@@ -36,6 +54,12 @@ class MedalModel extends \Redfindiver\Component\Tkdclub\Administrator\Model\Meda
         if (empty($form))
         {
             return false;
+        }
+
+        // Fields removed here are also dropped from the submitted data on validation
+        foreach (self::ADMIN_FIELDS as $field)
+        {
+            $form->removeField($field);
         }
         
         return $form;
