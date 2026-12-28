@@ -89,15 +89,12 @@ class ParticipantModel extends AdminModel
         // Create a new query object.
         $db = $this->getDbo();
         $query = $db->getQuery(true);
-        $days = ComponentHelper::getParams('com_tkdclub')->get('days', 365);
 
         // Select ids of table event_participants
         $query->select('a.id')
                 ->from($db->quoteName('#__tkdclub_event_participants', 'a'));
         
-        // Join over the event-table for the date difference
-        $query->join('LEFT', $db->quoteName('#__tkdclub_events', 'b') . ' ON a.event_id = b.event_id');
-        $query->where('DATEDIFF(NOW(), b.date) >=' . $days);
+        $this->filterExpired($query);
         
         $db->setQuery($query);
         
@@ -114,20 +111,36 @@ class ParticipantModel extends AdminModel
         // Create a new query object.
         $db = $this->getDbo();
         $query = $db->getQuery(true);
-        $days = ComponentHelper::getParams('com_tkdclub')->get('days', 365);
 
         // Select ids of table event_participants
         $query->select('a.firstname,a.lastname,a.email')
                 ->from($db->quoteName('#__tkdclub_event_participants', 'a'));
         
-        // Join over the event-table for the date difference
-        $query->join('LEFT', $db->quoteName('#__tkdclub_events', 'b') . ' ON a.event_id = b.event_id');
-        $query->where($db->quoteName('store_data') . '=1');
-        $query->where('DATEDIFF(NOW(), b.date) >=' . $days);
+        $query->where($db->quoteName('a.store_data') . ' = 1');
+        $this->filterExpired($query);
         
         $db->setQuery($query);
         
         return $db->loadObjectList();
+    }
+
+    /**
+     * Restrict a query to participants whose storage period is over
+     *
+     * The period starts with the date of the event. If there is no event (any more),
+     * it starts with the registration, otherwise this data would never be deleted.
+     *
+     * @param   object  $query  query on the participants table with alias a
+     *
+     * @return  void
+     */
+    protected function filterExpired($query)
+    {
+        $db   = $this->getDbo();
+        $days = (int) ComponentHelper::getParams('com_tkdclub')->get('days', 365);
+
+        $query->join('LEFT', $db->quoteName('#__tkdclub_events', 'b') . ' ON a.event_id = b.id');
+        $query->where('DATEDIFF(NOW(), COALESCE(b.date, a.created)) >= ' . $days);
     }
 
     /**
@@ -139,17 +152,27 @@ class ParticipantModel extends AdminModel
      */
     public function storeAllowedData($data)
     {
-        $all_emails = $this->getAllEmails();
+        // Upper and lower case do not matter in email addresses
+        $all_emails = array_map('strtolower', $this->getAllEmails());
         $stored = 0;
 
         foreach ($data as $row)
         {   
+            $email = strtolower($row->email);
+
             // Check if email is there and already present
-            if ($row->email != '' && !in_array($row->email, $all_emails))
+            if ($email != '' && !in_array($email, $all_emails))
             {
                 $table = $this->getMVCFactory()->createTable('Subscribers', 'Administrator');
                 $row->origin = 2; // set origin from form in database
-                $table->save($row) ? $stored++ : null;
+
+                if ($table->save($row))
+                {
+                    $stored++;
+
+                    // The same person can be registered for several events
+                    $all_emails[] = $email;
+                }
             }
         }
 
@@ -177,7 +200,7 @@ class ParticipantModel extends AdminModel
         $query->select('DISTINCT ' . $db->quoteName('email'))
               ->from($db->quoteName('#__tkdclub_newsletter_subscribers'));
         $db->setQuery($query);
-        $emails += $db->loadColumn();
+        $emails = array_merge($emails, $db->loadColumn());
 
        return array_unique($emails);
     }
