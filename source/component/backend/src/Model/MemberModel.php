@@ -26,6 +26,26 @@ use Joomla\CMS\Component\ComponentHelper;
 class MemberModel extends AdminModel
 {
     /**
+     * Content of the .htaccess file which blocks any direct access to the attachments
+     */
+    private const HTACCESS = <<<'HTACCESS'
+        # Block direct access to all files, works for Apache 2.4 and 2.2
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order deny,allow
+            Deny from all
+        </IfModule>
+
+        HTACCESS;
+
+    /**
+     * Content used up to version 5.0.6, it did not block filenames without a dot
+     */
+    private const HTACCESS_OLD = "<Files '*.*'>\nDeny from all\n</Files>";
+
+    /**
 	 * Method to get a table object, load it if necessary.
 	 *
 	 * @param   string  $name     The table name. Optional.
@@ -132,11 +152,13 @@ class MemberModel extends AdminModel
             return false;
         }       
 
-        // Check the upload path for .htaccess file
+        // Check the upload path for .htaccess file, replace the old insecure one
         $upload_path = rtrim($upload_path, '/') . '/'; // make sure we have a trailing /
-        if (!is_file($upload_path .'.htaccess'))
+        $htaccess = $upload_path . '.htaccess';
+
+        if (!is_file($htaccess) || trim(file_get_contents($htaccess)) === self::HTACCESS_OLD)
         {
-            if (File::write($upload_path . '.htaccess', "<Files '*.*'>\nDeny from all\n</Files>"))
+            if (File::write($htaccess, self::HTACCESS))
             {
                 $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILEUPLOAD_HTACCESS', $upload_path) , 'info');
             } 
