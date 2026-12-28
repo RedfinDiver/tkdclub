@@ -106,7 +106,16 @@ class TrainingsController extends AdminController
     {
         // Check for request forgeries.
         Session::checkToken('get') or jexit(Text::_('JINVALID_TOKEN'));
-        
+
+        // The payment state is part of the training, so it needs the same permission as the edit form
+        if (!$this->app->getIdentity()->authorise('core.edit', 'com_tkdclub'))
+        {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
+            $this->setRedirect('index.php?option=com_tkdclub&view=trainings');
+
+            return;
+        }
+
         $app = Factory::getApplication();
         $member_id = $app->input->get('member_id', 0, 'int');
         $name = $app->input->get('name', '', 'string');
