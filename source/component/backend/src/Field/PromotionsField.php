@@ -14,6 +14,7 @@ use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\Database\ParameterType;
 
 FormHelper::loadFieldClass('list');
 
@@ -46,8 +47,12 @@ class PromotionsField extends ListField
         $query->from($db->quoteName('#__tkdclub_promotions'))
               ->order($db->quoteName('date') .  ' ASC');
         
-        // only activated promotions
-        $query->where('promotion_state = 1');
+        // only activated promotions, plus the one which is already stored in an existing record
+        $isExisting = $this->form && (int) $this->form->getValue('id') > 0;
+        $stored     = $isExisting ? (int) $this->value : 0;
+
+        $query->where('(promotion_state = 1 OR ' . $db->quoteName('id') . ' = :stored)')
+              ->bind(':stored', $stored, ParameterType::INTEGER);
 
         // instate variable options
         $options = array();
