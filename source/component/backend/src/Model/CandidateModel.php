@@ -90,6 +90,11 @@ class CandidateModel extends AdminModel
     {
         $item = parent::getItem($pk = null);
 
+        if ($item === false)
+        {
+            return false;
+        }
+
         if ($item->id_candidate >= (int)1)
         {      
             $db = Factory::getDbo();
@@ -102,9 +107,10 @@ class CandidateModel extends AdminModel
                 ->where('b.id_candidate ='. (int) $item->id_candidate);
             
             // Get the data and save to array
-            $item2 = $db->setQuery($query)->loadAssoc();
+            $item2 = $db->setQuery($query)->loadAssoc() ?? ['grade' => '', 'lastpromotion' => ''];
             
-            if ($item2['lastpromotion'] == '0000-00-00')
+            // An empty value would be displayed as the current date
+            if (empty($item2['lastpromotion']) || $item2['lastpromotion'] == '0000-00-00')
             {
                 $item2['lastpromotion'] = '';
             }
@@ -113,8 +119,9 @@ class CandidateModel extends AdminModel
                 $item2['lastpromotion'] = HTMLHelper::_('date', $item2['lastpromotion'], Text::_('DATE_FORMAT_LC4'));
             }
             
-            // Append the array
-            $item->setProperties($item2);
+            // Append the member data
+            $item->grade = $item2['grade'];
+            $item->lastpromotion = $item2['lastpromotion'];
         }
 
         if (!isset($item->id_promotion)) 
