@@ -29,6 +29,22 @@ class DisplayController extends BaseController
 	protected $default_view = 'members';
 
 	/**
+	 * Views with an edit form and the list view to return to
+	 *
+	 * @var    array
+	 */
+	private const EDIT_VIEWS = [
+		'member'      => 'members',
+		'training'    => 'trainings',
+		'medal'       => 'medals',
+		'promotion'   => 'promotions',
+		'candidate'   => 'candidates',
+		'event'       => 'events',
+		'participant' => 'participants',
+		'subscriber'  => 'subscribers',
+	];
+
+	/**
 	 * Method to display a view.
 	 *
 	 * @param   boolean  $cachable   If true, the view output will be cached
@@ -40,70 +56,16 @@ class DisplayController extends BaseController
 	 */
 	public function display($cachable = false, $urlparams = array())
 	{
-		$view   = $this->input->get('view', $this->default_view);
-		$layout = $this->input->get('layout', 'default');
-		$id     = $this->input->getInt($view . '_id');
+		$view = strtolower($this->input->get('view', $this->default_view));
+		$id   = $this->input->getInt('id');
 
-		// Check for edit form.
-		if ($view == 'member' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.member', $id)) {
-			
+		// Edit forms may only be opened by the edit task, because this task checks the permissions.
+		// The layout is not checked, there are several ways to write it and these views only have the edit layout.
+		if (isset(self::EDIT_VIEWS[$view]) && !$this->checkEditId('com_tkdclub.edit.' . $view, $id)) {
+
 			// Somehow the person just went to the form - we don't allow that.
 			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=members', false));
-
-			return false;
-		}
-
-		if ($view == 'training' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.training', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=trainings', false));
-
-			return false;
-		}
-
-		if ($view == 'medal' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.medal', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=medals', false));
-
-			return false;
-		}
-
-		if ($view == 'promotion' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.promotion', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=promotions', false));
-
-			return false;
-		}
-
-		if ($view == 'candidate' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.candidate', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=canditates', false));
-
-			return false;
-		}
-
-		if ($view == 'event' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.event', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=events', false));
-
-			return false;
-		}
-
-		if ($view == 'participant' && $layout == 'edit' && !$this->checkEditId('com_tkdclub.edit.participant', $id)) {
-			
-			// Somehow the person just went to the form - we don't allow that.
-			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participants', false));
+			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=' . self::EDIT_VIEWS[$view], false));
 
 			return false;
 		}
