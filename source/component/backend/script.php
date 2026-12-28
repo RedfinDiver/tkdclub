@@ -8,8 +8,8 @@
  \defined('_JEXEC') or die;
 
  use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\File;
-use Joomla\CMS\Filesystem\Folder;
+use Joomla\Filesystem\Exception\FilesystemException;
+use Joomla\Filesystem\File;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
@@ -39,8 +39,13 @@ class Com_TkdclubInstallerScript
 
        
         foreach ($files as $file) {
-            if (File::exists(JPATH_ROOT . $file)) {
-                File::delete(JPATH_ROOT . $file);
+            if (is_file(JPATH_ROOT . $file)) {
+                try {
+                    File::delete(JPATH_ROOT . $file);
+                } catch (FilesystemException $e) {
+                    // An outdated file that can't be deleted must not stop the installation
+                    Factory::getApplication()->enqueueMessage($e->getMessage(), 'warning');
+                }
             }
         }
 

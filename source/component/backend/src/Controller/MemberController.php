@@ -15,7 +15,6 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\File;
 
 /**
 * memberform controller
@@ -183,7 +182,7 @@ class MemberController extends FormController
     */
     public function checkFile($file_path, $member_id)
     {
-        if (!File::exists($file_path))
+        if (!is_file($file_path))
         {
             // Get the existing attachments
             $model = $this->getModel();

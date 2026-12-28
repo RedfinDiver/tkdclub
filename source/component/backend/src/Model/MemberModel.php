@@ -12,8 +12,9 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Filesystem\File;
-use Joomla\CMS\Filesystem\Folder;
+use Joomla\Filesystem\Exception\FilesystemException;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 use Joomla\Database\ParameterType;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Component\ComponentHelper;
@@ -130,7 +131,7 @@ class MemberModel extends AdminModel
 
         // Check the upload path for .htaccess file
         $upload_path = rtrim($upload_path, '/') . '/'; // make sure we have a trailing /
-        if (!File::exists($upload_path .'.htaccess'))
+        if (!is_file($upload_path .'.htaccess'))
         {
             if (File::write($upload_path . '.htaccess', "<Files '*.*'>\nDeny from all\n</Files>"))
             {
@@ -149,7 +150,11 @@ class MemberModel extends AdminModel
         in_array($file_hash, Folder::files($upload_path)) ? $file_existed = true : $file_existed = false;
 
         // Upload the file, create messages
-        if (!File::upload($file['tmp_name'], $dest))
+        try
+        {
+            File::upload($file['tmp_name'], $dest);
+        }
+        catch (FilesystemException $e)
         {
             $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_FAILED'), 'error');
             return false;
@@ -283,12 +288,14 @@ class MemberModel extends AdminModel
     public function deleteFile($file_path)
     {
         // Delete the file
-        if (!File::delete($file_path))
+        try
+        {
+            return File::delete($file_path);
+        }
+        catch (FilesystemException $e)
         {
             return false;
         }
-
-        return true;
     }
 
     /**

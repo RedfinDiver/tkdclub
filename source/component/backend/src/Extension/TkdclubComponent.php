@@ -7,7 +7,7 @@
 
 namespace Redfindiver\Component\Tkdclub\Administrator\Extension;
 
-\defined('JPATH_PLATFORM') or die;
+\defined('_JEXEC') or die;
 
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Component\Router\RouterServiceInterface;

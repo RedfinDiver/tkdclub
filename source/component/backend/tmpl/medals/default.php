@@ -103,7 +103,7 @@ $bronce = isset($this->medaldata['placings']['3']) ? $this->medaldata['placings'
                                 <th  class="w-1 text-center"><?php echo Text::_('JSTATUS'); ?></th>
                                 <th><?php echo Text::_('COM_TKDCLUB_DATE'); ?></th>
                                 <th scope="col" class="w-25 text-start d-none d-md-table-cell"><?php echo Text::_('COM_TKDCLUB_ATHLETS'); ?></th>
-                                <th scope="col" class="text-center d-none d-md-table-cell"><?php echo JText::_('COM_TKDCLUB_MEDAL_PLACING'); ?></th>
+                                <th scope="col" class="text-center d-none d-md-table-cell"><?php echo Text::_('COM_TKDCLUB_MEDAL_PLACING'); ?></th>
                                 <th><?php echo Text::_('COM_TKDCLUB_MEDAL_CHAMPIONSSHIP'); ?></th>
                                 <th><?php echo Text::_('COM_TKDCLUB_MEDAL_CHAMPIONSSHIP_TYPE'); ?></th>
                                 <th><?php echo Text::_('COM_TKDCLUB_MEDAL_CLASS'); ?></th>
