@@ -105,6 +105,12 @@ class EmailModel extends AdminModel
 		}
 		
 		$attachments  = $this->getAttachments();
+		if ($attachments === false) // forbidden file type, do not send the mail without it
+		{
+			$app->setUserState('com_tkdclub.email.data', $this->prepareData($data));
+
+			return false;
+		}
 
 		// Get the Mailer
 		$mailer = Factory::getMailer();
@@ -248,15 +254,15 @@ class EmailModel extends AdminModel
 	/**
 	 * Get the attached files from the request
 	 * 
-	 * @return	array	array of file paths and names
+	 * @return	mixed	array of file paths and names, both are empty without attachments
+	 * 					boolean false when a file type is not allowed
 	 */
 	public function getAttachments()
 	{
 		$app   = Factory::getApplication();
-		$data  = $app->input->post->get('jform', array(), 'array');
 		$files = $app->input->files->get('jform');
 		$allowed_extensions = ComponentHelper::getParams('com_tkdclub')->get('allowed_extensions', 'pdf');
-		$allowed_extensions_array =  explode(',', $allowed_extensions);
+		$allowed_extensions_array =  array_map('trim', explode(',', strtolower($allowed_extensions)));
 
 		$attachments = array();
 		$paths = array();
@@ -267,22 +273,16 @@ class EmailModel extends AdminModel
 			if($file['name'] != '' && $file['error'] == (int) 0)
 			{	
 				// Check for right file extension
-				if(!in_array(File::getExt($file['name']), $allowed_extensions_array))
+				if(!in_array(strtolower(File::getExt($file['name'])), $allowed_extensions_array))
 				{
 					$app->enqueueMessage(Text::_('COM_TKDCLUB_EMAIL_ATTACHMENT_NOT_ALLOWED') . $allowed_extensions, 'error');
-					$app->setUserState('com_tkdclub.email.data', $data);
-					
-					return false;	
+
+					return false;
 				}
 
 				$paths[] = $file['tmp_name'];
 				$filenames[] = $file['name'];
 			}
-		}
-
-		if(empty($paths))
-		{
-			return false;
 		}
 
 		$attachments['paths'] = $paths;
