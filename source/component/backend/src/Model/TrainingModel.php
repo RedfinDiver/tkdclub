@@ -94,6 +94,13 @@ class TrainingModel extends AdminModel
     public function paytrainings($id)
     {
         $this->updated_rows = 0;
+
+        // Without a member the query would match all empty assistent fields
+        if ((int) $id < 1)
+        {
+            return false;
+        }
+
         $result = true;
         $userId = Factory::getUser()->id;
         $date   = Factory::getDate()->toSql();

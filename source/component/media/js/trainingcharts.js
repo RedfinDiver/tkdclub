@@ -199,9 +199,9 @@ Tkdclub.addDataToTable = function (id, data) {
         rows += '<td><strong>' + trainer.sums.unpaid_sum + '</strong></td>';
 
         if (trainer.sums.unpaid > 0) {
-            var url_pay = 'index.php?option=com_tkdclub&view=statistics&task=trainings.paytrainings&id='
+            var url_pay = 'index.php?option=com_tkdclub&view=statistics&task=trainings.paytrainings&member_id='
                 + trainer.trainer_id
-                + '&name=' + trainer.trainer_name
+                + '&name=' + encodeURIComponent(trainer.trainer_name)
                 + '&' + Joomla.optionsStorage['csrf.token'] + '=1';
 
             rows += '<td><a href="' + url_pay + '" class="btn btn-success btn-sm">';
