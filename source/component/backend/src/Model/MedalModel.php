@@ -84,28 +84,33 @@ class MedalModel extends AdminModel
     *
     * @param   integer  $pk  The id of the primary key.
     *
-    * @return  JObject|boolean  Object on success, false on failure.
+    * @return  \stdClass|boolean  Object on success, false on failure.
     *
     * @since   12.2
     */
     public function getItem($pk = null)
     {   
-        // Handling the winner fields
-        $items = parent::getItem($pk);
-        
+        $item = parent::getItem($pk);
+
+        if ($item === false)
+        {
+            return false;
+        }
+
+        // Handling the winner fields, collect them in one field for the form
         $ids = array();
-        
-        !empty($items->get('winner_1')) ? $ids[] = $items->get('winner_1') : '';
-        !empty($items->get('winner_2')) ? $ids[] = $items->get('winner_2') : '';
-        !empty($items->get('winner_3')) ? $ids[] = $items->get('winner_3') : '';
 
-        $items->set('winner_ids', $ids);
+        !empty($item->winner_1) ? $ids[] = $item->winner_1 : '';
+        !empty($item->winner_2) ? $ids[] = $item->winner_2 : '';
+        !empty($item->winner_3) ? $ids[] = $item->winner_3 : '';
 
-        unset($items->winner_1);
-        unset($items->winner_2);
-        unset($items->winner_3);
+        $item->winner_ids = $ids;
 
-        return $items;
+        unset($item->winner_1);
+        unset($item->winner_2);
+        unset($item->winner_3);
+
+        return $item;
     }
 
     /**
