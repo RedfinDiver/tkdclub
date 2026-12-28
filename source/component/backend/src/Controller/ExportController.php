@@ -41,11 +41,32 @@ class ExportController extends FormController
 
 		foreach ($rows as $row)
 		{
-			fputcsv($output, $row, ',');
+			fputcsv($output, array_map([$this, 'escapeFormula'], $row), ',', '"', '');
 		}
 
 		fclose($output);
 		$this->app->close();
+	}
+
+	/**
+	 * Prevents spreadsheet programs from executing a value as formula
+	 *
+	 * Values starting with = + - or @ are formulas for Excel and LibreOffice, a leading apostrophe makes them text.
+	 * Semicolons, tabs and line breaks can start a new cell too, because german Excel separates cells by semicolon.
+	 *
+	 * @param	mixed	$value	The value of a single cell
+	 *
+	 * @return	mixed	The value, safe to open in a spreadsheet program
+	 */
+	protected function escapeFormula($value)
+	{
+		// Phone numbers and negative numbers like +43 664 123 or -5 are harmless
+		if (!is_string($value) || preg_match('/^[+-][0-9 ()\/.-]*$/D', $value))
+		{
+			return $value;
+		}
+
+		return preg_replace('/(^|[;\t\r\n])( *[=+@-])/', "$1'$2", $value);
 	}
 
 	/**
