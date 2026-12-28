@@ -10,7 +10,6 @@ namespace Redfindiver\Component\Tkdclub\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Controller\FormController;
-use Joomla\CMS\Session\Session;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -30,8 +29,8 @@ class ParticipantController extends FormController
      */
     public function subscribe()
     {
-        // Check for request forgeries.
-        Session::checkToken();       
+        // Check for request forgeries, redirects back if the token is invalid
+        $this->checkToken();
 
         $app   = Factory::getApplication();
         $model = $this->getModel('participant');
@@ -149,8 +148,8 @@ class ParticipantController extends FormController
 
     public function reloadform()
     {
-        // Check for request forgeries.
-        Session::checkToken();
+        // Check for request forgeries, the token is part of the reset link
+        $this->checkToken('get');
         $app = Factory::getApplication();      
         $event_id = $app->input->getInt('event_id');
         $item_id = $app->input->getInt('item_id');

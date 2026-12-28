@@ -12,6 +12,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Factory;
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
@@ -140,7 +141,7 @@ $stop_sub = $now->diff($deadline)->invert;
                     <button class="btn btn-primary validate" type="submit"><?php echo Text::_('COM_TKDCLUB_SUBSCRIBE'); ?></button>
                     <a class="btn btn-secondary" 
                        href="index.php?option=com_tkdclub&task=participant.reloadform&item_id=
-                        <?php echo $active->id ?>&event_id=<?php echo $this->event['id']?>&todo=reset">
+                        <?php echo $active->id ?>&event_id=<?php echo $this->event['id']?>&todo=reset&<?php echo Session::getFormToken(); ?>=1">
                         <?php echo Text::_('COM_TKDCLUB_RESET_FORM'); ?>
                     </a>
                 </div>
