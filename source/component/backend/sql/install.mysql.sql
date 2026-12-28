@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `#__tkdclub_members` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `firstname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `lastname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `birthdate` date NOT NULL DEFAULT '0000-00-00',
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_members` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_trainings` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `date` date NOT NULL DEFAULT '0000-00-00',
   `trainer` int(5) NOT NULL DEFAULT 0,
   `km_trainer` int(4) NOT NULL DEFAULT 0,
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_trainings` (
 
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_medals` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `date` date NOT NULL,
   `championship` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_medals` (
 
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_promotions` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `date` date NOT NULL,
   `city` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_promotions` (
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_candidates` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `id_promotion` int(10) NOT NULL,
   `id_candidate` int(10) NOT NULL,
   `grade_achieve` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_candidates` (
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_events` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `title` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `date` date NOT NULL DEFAULT '0000-00-00',
   `deadline` date NOT NULL DEFAULT '0000-00-00',
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_events` (
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__tkdclub_event_participants` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `event_id` int(11) NOT NULL DEFAULT 0,
   `firstname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `lastname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
