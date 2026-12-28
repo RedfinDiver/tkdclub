@@ -77,9 +77,12 @@ class MemberModel extends AdminModel
         $app =  Factory::getApplication();
         $data = $app->getUserState('com_tkdclub.edit.member.data', array());
 
-        if(empty($data)) {
-            $data = $this->getItem();
+        // After a failed validation the session holds the user input as an array
+        if (!empty($data)) {
+            return $data;
         }
+
+        $data = $this->getItem();
 
         $data->lastpromotion == '0000-00-00' ? $data->lastpromotion = '' : '';
         $data->leave == '0000-00-00' ? $data->leave = '' : '';
@@ -417,6 +420,11 @@ class MemberModel extends AdminModel
     public function validate($form, $data, $group = null)
     {
         $validData = parent::validate($form, $data, $group = null);
+
+        // Validation failed: pass on false, otherwise the data would be saved anyway
+        if ($validData === false) {
+            return false;
+        }
 
         // check for no data for functions and licenses fields
         if (!isset($validData['functions'])) {
