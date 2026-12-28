@@ -11,6 +11,16 @@ namespace Redfindiver\Component\Tkdclub\Site\Model;
 
 class TrainingModel extends \Redfindiver\Component\Tkdclub\Administrator\Model\TrainingModel
 {
-	
+    /**
+     * Method to auto-populate the model state.
+     *
+     * @return  void
+     */
+    protected function populateState()
+    {
+        parent::populateState();
 
+        // The frontend only adds new trainings, so ignore an id from the request
+        $this->setState($this->getName() . '.id', 0);
+    }
 }
