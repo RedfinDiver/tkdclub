@@ -68,6 +68,15 @@ class ParticipantsController extends AdminController
         // Check for request forgeries.
         Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
 
+        // Same permission as for the button in the toolbar
+        if (!$this->app->getIdentity()->authorise('core.admin', 'com_tkdclub'))
+        {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'), 'error');
+            $this->setRedirect('index.php?option=com_tkdclub&view=participants');
+
+            return;
+        }
+
         $model = $this->getModel();
 
         // First lets have a look if there is somthing to delete
