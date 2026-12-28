@@ -13,6 +13,7 @@ use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
+use Joomla\Utilities\ArrayHelper;
 
 /**
  * Field to get members
@@ -30,7 +31,8 @@ class MembersField extends ListField
      * Method to get the field input markup for a field with members.
      * 
      * The field can be used in 3 different ways:
-     *  1) Setup in xml markup onlyactive="true" -> only active members are selected.
+     *  1) Setup in xml markup onlyactive="true" -> only active members are selected,
+     *     plus already stored members, otherwise they would get lost on saving.
      *  2) Setup in xml markup onlywinner="true" -> only members present in the medal table are selected.
      *  3) No setup in xml markup -> all members present in the database are selected.
      *
@@ -50,7 +52,17 @@ class MembersField extends ListField
         // only active members if it is set in the xml
         if ($this->element['onlyactive'] == 'true')
         {
-            $query->where('member_state = "active"');
+            $where = 'member_state = "active"';
+
+            // Keep members which are already stored in the record, even if they are not active anymore
+            $stored = array_filter(ArrayHelper::toInteger((array) $this->value));
+
+            if ($stored)
+            {
+                $where .= ' OR ' . $db->quoteName('id') . ' IN (' . implode(',', $query->bindArray($stored)) . ')';
+            }
+
+            $query->where('(' . $where . ')');
         }
 
         // Only members present in the medals table
