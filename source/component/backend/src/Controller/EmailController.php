@@ -31,6 +31,15 @@ class EmailController extends FormController
         // Check for request forgeries.
 		Session::checkToken('request') or jexit(Text::_('JINVALID_TOKEN'));
 
+		// Mails go to all members, so this needs more than access to the component
+		if (!$this->app->getIdentity()->authorise('core.edit', 'com_tkdclub'))
+		{
+			$this->setMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+			$this->setRedirect('index.php?option=com_tkdclub&view=email');
+
+			return;
+		}
+
 		// Redirect to admin index if mass mailer disabled in config
 		if (Factory::getApplication()->get('massmailoff', 0) == 1)
 		{
