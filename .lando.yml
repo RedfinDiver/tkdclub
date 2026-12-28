@@ -16,7 +16,7 @@ proxy:
     - mailhog.local
 
 config:
-  php: '8.2'
+  php: '8.5'
   via: apache
   webroot: www
   xdebug: true
@@ -34,7 +34,7 @@ services:
       - "/bin/bash /app/.config/install.sh -l"
 
   database:
-    type: mariadb:10.5
+    type: mariadb:10.11
     portforward: 3306
     creds:
       user: admin

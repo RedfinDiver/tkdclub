@@ -2,7 +2,7 @@
 
 ### Give the link to Joomla install file ###
 ### Please don't use .zst type as I wasn't able to get this archive type decompressed in lando :-( ###
-JOOMLA_INSTALL_URL="https://github.com/joomlagerman/joomla/releases/download/5.2.4v1/Joomla_5.2.4-Stable-Full_Package_German.tar.gz"
+JOOMLA_INSTALL_URL="https://github.com/joomlagerman/joomla/releases/download/6.2.2v1/Joomla_6.2.2-Stable-Full_Package_German.tar.gz"
 
 ### Extraction filename of given url ###
 JOOMLA_INSTALL_FILE_NAME="$(basename "$JOOMLA_INSTALL_URL")"
