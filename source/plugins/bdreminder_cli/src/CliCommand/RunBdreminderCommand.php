@@ -14,20 +14,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Registry\Registry;
 use Redfindiver\Component\Tkdclub\Administrator\Helper\TkdclubHelper as HelperTkdclubHelper;
-use Redfindiver\Component\Tkdclub\Administrator\TkdclubHelper;
-
-// Load Library language
-$lang = Factory::getLanguage();
-
-// Get the admin panels default language, in this language the email will be sent
-$admin_lang = ComponentHelper::getParams('com_languages')->get('administrator');
-
-// Try the cli_tkdclub file in the current language (without allowing the loading of the file in the default language)
-$lang->load('plg_console_bdreminder', JPATH_PLUGINS. '/console/bdreminder', $admin_lang, false, false)
-	// Fallback to the cli_tkdclub file in the default language
-	|| $lang->load('plg_console_bdreminder', JPATH_PLUGINS. '/console/bdreminder', null, true);
-
-
 
 class RunBdreminderCommand extends AbstractCommand
 {
@@ -51,6 +37,7 @@ class RunBdreminderCommand extends AbstractCommand
 	 */
 	protected function doExecute(InputInterface $input, OutputInterface $output): int
 	{
+		$this->loadLanguage();
 
 		$symfonyStyle = new SymfonyStyle($input, $output);
 
@@ -59,7 +46,8 @@ class RunBdreminderCommand extends AbstractCommand
 		$plugin = PluginHelper::getPlugin('console', 'bdreminder');
 		$params = new Registry($plugin->params);
 
-		$states = $params->get('reminder_for_status', array('active'));
+		// the default value of the form field is a string, selected values are an array
+		$states = (array) $params->get('reminder_for_status', array('active'));
 
 		// check for todays birthdays
 		$birthdays = $this->getBirthdays($states);
@@ -76,15 +64,21 @@ class RunBdreminderCommand extends AbstractCommand
 		// no usergroups set, abort
 		if (empty($groups)) {
 			$symfonyStyle->error(Text::_('PLG_CONSOLE_BDREMINDER_NO_RECIPIENTS'));
-			return 0;
+			return 1;
 		}
 
 		$recipients = $this->getRecipients($groups);
 
+		// nobody in the selected usergroups, abort
+		if (empty($recipients)) {
+			$symfonyStyle->error(Text::_('PLG_CONSOLE_BDREMINDER_EMPTY_GROUPS'));
+			return 1;
+		}
+
 		// Get the email sender
 		$Config  = Factory::getConfig();
 		$mailFrom = $Config->get('mailfrom');
-		$fromName = $params->get('club_name', 'TKDClub Component');
+		$fromName = ComponentHelper::getParams('com_tkdclub')->get('club_name') ?: 'TKD Club';
 
 		$nl = "\r\n";
 		$email_subject = $fromName . ': ' . Text::_('PLG_CONSOLE_BDREMINDER_EMAIL_SUBJECT');
@@ -106,21 +100,52 @@ class RunBdreminderCommand extends AbstractCommand
 		}
 
 		// Send the emails
+		$failed = array();
+
 		foreach ($recipients as $recipient) {
 			$mailer = Factory::getMailer();
 			$mailer->setSender(array($mailFrom, $fromName));
 			$mailer->addRecipient($recipient);
 			$mailer->setSubject($email_subject);
 			$mailer->setBody($email_body);
-			$mailer->Send();
+
+			try {
+				$sent = $mailer->Send();
+			} catch (\Exception $e) {
+				$sent = false;
+			}
+
+			if ($sent !== true) {
+				$failed[] = $recipient;
+			}
 		}
 
 		$symfonyStyle->text(($email_body));
+
+		if ($failed) {
+			$symfonyStyle->error(Text::sprintf('PLG_CONSOLE_BDREMINDER_EMAIL_FAILED', implode(', ', $failed)));
+			return 1;
+		}
 
 		$symfonyStyle->success((Text::_('PLG_CONSOLE_BDREMINDER_EMAIL_SUCCSESS')));
 
 
 		return 0;
+	}
+
+	/**
+	 * Load the language file in the default language of the admin panel, the emails are sent in this language
+	 *
+	 * @return  void
+	 */
+	private function loadLanguage()
+	{
+		$lang      = Factory::getApplication()->getLanguage();
+		$adminLang = ComponentHelper::getParams('com_languages')->get('administrator');
+
+		// An installed plugin has its language files in the administrator folder
+		$lang->load('plg_console_bdreminder', JPATH_ADMINISTRATOR, $adminLang, true, false)
+			|| $lang->load('plg_console_bdreminder', JPATH_PLUGINS . '/console/bdreminder', $adminLang, true, false);
 	}
 
 	/**
