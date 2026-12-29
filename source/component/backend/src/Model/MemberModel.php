@@ -113,6 +113,52 @@ class MemberModel extends AdminModel
     }
 
     /**
+     * Method to delete one or more members together with their attached files
+     *
+     * @param   array    $pks  An array of record primary keys.
+     *
+     * @return  boolean  True if successful, false if an error occurs.
+     */
+    public function delete(&$pks)
+    {
+        // The paths are only known as long as the members exist
+        $files = array();
+
+        foreach ((array) $pks as $pk)
+        {
+            $files[(int) $pk] = $this->getAttachments((int) $pk) ?: array();
+        }
+
+        $result = parent::delete($pks);
+        $table  = $this->getTable();
+
+        foreach ($files as $member_id => $attachments)
+        {
+            // Not every member may be deleted, keep the files of the others
+            if ($table->load($member_id))
+            {
+                continue;
+            }
+
+            foreach ($attachments as $file_path => $file_name)
+            {
+                if (!is_file($file_path) || $this->isUsedByOthers($member_id, $file_path))
+                {
+                    continue;
+                }
+
+                if (!$this->deleteFile($file_path))
+                {
+                    $message = Text::sprintf('COM_TKDCLUB_MEMBER_FILE_LEFT_BEHIND', htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8'), $file_path);
+                    Factory::getApplication()->enqueueMessage($message, 'warning');
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
 	 * Method to upload a file to attachments folder
 	 *
 	 * @return  boolean    TRUE on success, FALSE on fail
