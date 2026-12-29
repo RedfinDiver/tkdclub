@@ -9,6 +9,7 @@ namespace Redfindiver\Component\Tkdclub\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
@@ -68,6 +69,12 @@ class DisplayController extends BaseController
 			$this->setRedirect(Route::_('index.php?option=com_tkdclub&view=' . self::EDIT_VIEWS[$view], false));
 
 			return false;
+		}
+
+		// PHP discards all data of a form that is larger than post_max_size. Even the task is lost, so we end up here.
+		if ($view === 'email' && empty($_POST) && $this->input->server->getInt('CONTENT_LENGTH') > 0) {
+			$max_size = HTMLHelper::_('number.bytes', ini_get('post_max_size'));
+			$this->app->enqueueMessage(Text::sprintf('COM_TKDCLUB_EMAIL_REQUEST_TOO_LARGE', $max_size), 'error');
 		}
 
 		parent::display();

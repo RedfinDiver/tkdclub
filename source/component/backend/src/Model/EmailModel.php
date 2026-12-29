@@ -13,6 +13,8 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Utility\Utility;
 use Joomla\Filesystem\File;
 
 
@@ -105,7 +107,7 @@ class EmailModel extends AdminModel
 		}
 		
 		$attachments  = $this->getAttachments();
-		if ($attachments === false) // forbidden file type, do not send the mail without it
+		if ($attachments === false) // forbidden file type or failed upload, do not send the mail without it
 		{
 			$app->setUserState('com_tkdclub.email.data', $this->prepareData($data));
 
@@ -255,7 +257,7 @@ class EmailModel extends AdminModel
 	 * Get the attached files from the request
 	 * 
 	 * @return	mixed	array of file paths and names, both are empty without attachments
-	 * 					boolean false when a file type is not allowed
+	 * 					boolean false when a file type is not allowed or an upload failed
 	 */
 	public function getAttachments()
 	{
@@ -270,19 +272,40 @@ class EmailModel extends AdminModel
 
 		foreach($files as $file)
 		{
-			if($file['name'] != '' && $file['error'] == (int) 0)
-			{	
-				// Check for right file extension
-				if(!in_array(strtolower(File::getExt($file['name'])), $allowed_extensions_array))
-				{
-					$app->enqueueMessage(Text::_('COM_TKDCLUB_EMAIL_ATTACHMENT_NOT_ALLOWED') . $allowed_extensions, 'error');
+			// Nothing selected in this field
+			if ($file['error'] === UPLOAD_ERR_NO_FILE)
+			{
+				continue;
+			}
 
-					return false;
+			// The file did not arrive completely
+			if ($file['error'] !== UPLOAD_ERR_OK)
+			{
+				$filename = htmlspecialchars($file['name'], ENT_QUOTES, 'UTF-8');
+
+				if (in_array($file['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE)))
+				{
+					$max_size = HTMLHelper::_('number.bytes', Utility::getMaxUploadSize());
+					$app->enqueueMessage(Text::sprintf('COM_TKDCLUB_EMAIL_ATTACHMENT_TOO_LARGE', $filename, $max_size), 'error');
+				}
+				else
+				{
+					$app->enqueueMessage(Text::sprintf('COM_TKDCLUB_EMAIL_ATTACHMENT_FAILED', $filename), 'error');
 				}
 
-				$paths[] = $file['tmp_name'];
-				$filenames[] = $file['name'];
+				return false;
 			}
+
+			// Check for right file extension
+			if(!in_array(strtolower(File::getExt($file['name'])), $allowed_extensions_array))
+			{
+				$app->enqueueMessage(Text::_('COM_TKDCLUB_EMAIL_ATTACHMENT_NOT_ALLOWED') . $allowed_extensions, 'error');
+
+				return false;
+			}
+
+			$paths[] = $file['tmp_name'];
+			$filenames[] = $file['name'];
 		}
 
 		$attachments['paths'] = $paths;
