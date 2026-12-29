@@ -72,9 +72,9 @@ class DisplayController extends BaseController
 		}
 
 		// PHP discards all data of a form that is larger than post_max_size. Even the task is lost, so we end up here.
-		if ($view === 'email' && empty($_POST) && $this->input->server->getInt('CONTENT_LENGTH') > 0) {
+		if (\in_array($view, ['email', 'member']) && empty($_POST) && $this->input->server->getInt('CONTENT_LENGTH') > 0) {
 			$max_size = HTMLHelper::_('number.bytes', ini_get('post_max_size'));
-			$this->app->enqueueMessage(Text::sprintf('COM_TKDCLUB_EMAIL_REQUEST_TOO_LARGE', $max_size), 'error');
+			$this->app->enqueueMessage(Text::sprintf('COM_TKDCLUB_' . strtoupper($view) . '_REQUEST_TOO_LARGE', $max_size), 'error');
 		}
 
 		parent::display();

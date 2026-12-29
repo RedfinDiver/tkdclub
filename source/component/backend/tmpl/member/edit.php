@@ -21,7 +21,7 @@ $wa->useScript('keepalive')->useScript('form.validate')
     ->useStyle('com_tkdclub.tkdclub-admin');
 ?>
 
-<form action="<?php echo Route::_('index.php?option=com_tkdclub&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="member-form" class="form-validate" enctype="multipart/form-data">   
+<form action="<?php echo Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="member-form" class="form-validate" enctype="multipart/form-data">   
     <div class="row form-vertical">
         <div class="col-12 col-md-2">
             <?php echo $this->form->renderField('lastname'); ?>

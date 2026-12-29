@@ -10,6 +10,7 @@ namespace Redfindiver\Component\Tkdclub\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Language\Text;
 use Joomla\Filesystem\Exception\FilesystemException;
@@ -121,13 +122,26 @@ class MemberModel extends AdminModel
         $app = Factory::getApplication();
         $input = $app->input;
         $member_id = $input->getInt('id', 0);
-        $file = $input->files->get('jform', '', '')['file'];
-        $file_hash = hash_file('md5', $file['tmp_name']);
+        // Get the file unfiltered, it is checked below. Joomla 5 returns nothing for unsafe files.
+        $file = $input->files->get('jform', array(), 'raw')['file'] ?? null;
         $possible_file_extensions =  ['pdf', 'png', 'jpg', 'jpeg'];
         $upload_path = ComponentHelper::getParams('com_tkdclub')->get('attachments_path', JPATH_ADMINISTRATOR . '/components/com_tkdclub/attachments/');
 
+        if (!$file || $file['error'] === UPLOAD_ERR_NO_FILE)
+        {
+            $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_NO_FILE'), 'error');
+            return false;
+        }
+
+        // The file is larger than PHP allows, so there is no file on the server
+        if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE]))
+        {
+            $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_FILESZIZE'), 'error');
+            return false;
+        }
+
         // Just processing the file if there is no error with it
-        if ($file['error'] != 0)
+        if ($file['error'] !== UPLOAD_ERR_OK)
         {
             $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_FAILED'), 'error');
             return false;
@@ -135,13 +149,21 @@ class MemberModel extends AdminModel
         
         // Get the filename file-extension
         $filename = $file['name'];
-        $ext = File::getExt($filename);
+        $filename_html = htmlspecialchars($filename, ENT_QUOTES, 'UTF-8');
+        $ext = strtolower(File::getExt($filename));
         $file_size = $file['size'];
         
         // Only certain files are allowed, give error otherwise
         if (!in_array($ext, $possible_file_extensions))
         {
             $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_ONLY_CERTAIN_EXT'), 'error');
+            return false;
+        }
+
+        // Check for PHP code or a hidden PHP extension
+        if (!InputFilter::isSafeFile($file))
+        {
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILEUPLOAD_UNSAFE', $filename_html), 'error');
             return false;
         }
 
@@ -169,6 +191,8 @@ class MemberModel extends AdminModel
             }
         }
 
+        // The file exists and is checked, now it can be read
+        $file_hash = hash_file('md5', $file['tmp_name']);
         $dest = $upload_path . $file_hash;
 
         // Check for already existing files with same hash, not likely but can be...
@@ -190,11 +214,11 @@ class MemberModel extends AdminModel
 
         if ($file_existed == false)
         {
-            $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_SUCCESS') . $filename, 'message');
+            $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILEUPLOAD_SUCCESS') . $filename_html, 'message');
             return true;
         }
 
-        $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILE_OVERWRITE') . $filename, 'notice');
+        $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILE_OVERWRITE') . $filename_html, 'notice');
         
         return true;
     }
