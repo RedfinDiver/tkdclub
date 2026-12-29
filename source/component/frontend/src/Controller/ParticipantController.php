@@ -181,6 +181,13 @@ class ParticipantController extends FormController
      */
     public function preprocessData(&$data)
     {     
+        // Fields which are not displayed are missing in the data, add them without a value
+        $data += array_fill_keys(
+            ['group', 'registered', 'email', 'clubname', 'age', 'age_dist', 'grade', 'grade_dist',
+             'kupgradesachieve', 'user1', 'user2', 'user3', 'user4', 'notes'],
+            null
+        );
+
         // Appending event_id and publishing        
         $data['event_id'] = $this->input->getInt('event_id');
         $data['published'] = (int) 1;
@@ -191,21 +198,10 @@ class ParticipantController extends FormController
         }
 
         // Set the age data for the table
-        $data['age'] = $data['age_dist'] ? $data['age'] = $data['age_dist'] : $data['age'] = $data['age'];
+        $data['age'] = $data['age_dist'] ?: $data['age'];
 
         // Set the grade-data for the table
-        if ($data['grade'])
-        {
-            $data['grade'] = $data['grade'];
-        }
-        elseif ($data['grade_dist'])
-        {
-            $data['grade'] = $data['grade_dist'];
-        }
-        elseif ($data['kupgradesachieve'])
-        {
-            $data['grade'] = $data['kupgradesachieve'];
-        }
+        $data['grade'] = $data['grade'] ?: $data['grade_dist'] ?: $data['kupgradesachieve'];
 
         return $data;
     }
