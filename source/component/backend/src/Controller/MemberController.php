@@ -116,7 +116,7 @@ class MemberController extends FormController
         if (!$this->checkFile($file_path, $member_id))
         {
             // Inform the user and redirect
-            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', $file_name,), 'error');
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8')), 'error');
             $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
             
             return false;
@@ -138,13 +138,13 @@ class MemberController extends FormController
         if (!$model->setAttachments($member_id, $file_path, false))
         {
             // Update of database field went wrong
-            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_DELETED_DBFIELD', $file_name,), 'error');
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_DELETED_DBFIELD', htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8')), 'error');
 
             return false;
         }
 
         $message = $keep_file ? 'COM_TKDCLUB_MEMBER_FILE_DETACHED' : 'COM_TKDCLUB_MEMBER_FILE_DELETED';
-        $app->enqueueMessage(Text::sprintf($message, $file_name), 'notice');
+        $app->enqueueMessage(Text::sprintf($message, htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8')), 'notice');
         $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
 
         return true;
@@ -182,7 +182,7 @@ class MemberController extends FormController
         // Check for existing file
         if (!$this->checkFile($file_path, $member_id))
         {
-            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', $file_name,), 'error');
+            $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_NOT_FOUND', htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8')), 'error');
             $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
             return false;
         }

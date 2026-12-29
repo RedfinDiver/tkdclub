@@ -120,25 +120,25 @@ $wa->useScript('keepalive')->useScript('form.validate')
                                 <tbody>
                                     
                                     <?php foreach ($attachments as $file_path => $file_name) : ?>
-                                        <?php $question = Text::_('COM_TKDCLUB_MEMBER_FILE_DELETE_QUESTION') . $file_name; ?>
+                                        <?php $question = json_encode(Text::_('COM_TKDCLUB_MEMBER_FILE_DELETE_QUESTION') . $file_name); ?>
                                         <tr>
                                             <td class="w-1">
-                                                <?php $deleteLink = Route::_("index.php?option=com_tkdclub&view=member&layout=edit&task=member.deletefile&file_path=" . $file_path . '&file_name=' . $file_name . '&id=' . $this->item->id .  '&' . Session::getFormToken() . '=1') ?>
-                                                <a class="btn btn-danger btn-sm" onclick='return window.confirm("<?php echo $question ?>")' 
+                                                <?php $deleteLink = Route::_("index.php?option=com_tkdclub&view=member&layout=edit&task=member.deletefile&file_path=" . rawurlencode($file_path) . '&id=' . $this->item->id .  '&' . Session::getFormToken() . '=1') ?>
+                                                <a class="btn btn-danger btn-sm" onclick="return window.confirm(<?php echo $this->escape($question); ?>)" 
                                                 title="<?php echo Text::_('COM_TKDCLUB_MEMBER_FILE_DELETE'); ?>" 
                                                 href="<?php echo $deleteLink; ?>">
                                                     <span class="icon-unpublish"></span>
                                                 </a>
                                             </td>
                                             <td class="w-1">
-                                                <?php $downloadLink = Route::_("index.php?option=com_tkdclub&task=member.downloadfile&file_path=" . $file_path . '&file_name=' . $file_name . '&id=' . $this->item->id . '&' . Session::getFormToken() . '=1'); ?>
+                                                <?php $downloadLink = Route::_("index.php?option=com_tkdclub&task=member.downloadfile&file_path=" . rawurlencode($file_path) . '&id=' . $this->item->id . '&' . Session::getFormToken() . '=1'); ?>
                                                 <a class="btn btn-success btn-sm" target="blank"
                                                 title="<?php echo Text::_('COM_TKDCLUB_MEMBER_FILE_DOWNLOAD');?>"
                                                 href="<?php echo $downloadLink ?>">
                                                 <span class="icon-download"></span>
                                                 </a>
                                             </td>
-                                            <td><?php echo $file_name; ?></td>
+                                            <td><?php echo $this->escape($file_name); ?></td>
                                             <td></td>
                                         </tr>
                                     <?php endforeach; ?>
