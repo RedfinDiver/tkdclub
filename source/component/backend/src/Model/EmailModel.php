@@ -13,6 +13,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Utility\Utility;
 use Joomla\Filesystem\File;
@@ -262,7 +263,10 @@ class EmailModel extends AdminModel
 	public function getAttachments()
 	{
 		$app   = Factory::getApplication();
-		$files = $app->input->files->get('jform');
+
+		// Joomla 5 drops all files without a message if one is unsafe, Joomla 6 does not check at all.
+		// So get them unfiltered and check every file below.
+		$files = $app->input->files->get('jform', array(), 'raw');
 		$allowed_extensions = ComponentHelper::getParams('com_tkdclub')->get('allowed_extensions', 'pdf');
 		$allowed_extensions_array =  array_map('trim', explode(',', strtolower($allowed_extensions)));
 
@@ -278,11 +282,11 @@ class EmailModel extends AdminModel
 				continue;
 			}
 
+			$filename = htmlspecialchars($file['name'], ENT_QUOTES, 'UTF-8');
+
 			// The file did not arrive completely
 			if ($file['error'] !== UPLOAD_ERR_OK)
 			{
-				$filename = htmlspecialchars($file['name'], ENT_QUOTES, 'UTF-8');
-
 				if (in_array($file['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE)))
 				{
 					$max_size = HTMLHelper::_('number.bytes', Utility::getMaxUploadSize());
@@ -300,6 +304,14 @@ class EmailModel extends AdminModel
 			if(!in_array(strtolower(File::getExt($file['name'])), $allowed_extensions_array))
 			{
 				$app->enqueueMessage(Text::_('COM_TKDCLUB_EMAIL_ATTACHMENT_NOT_ALLOWED') . $allowed_extensions, 'error');
+
+				return false;
+			}
+
+			// Check for PHP code or a hidden PHP extension
+			if (!InputFilter::isSafeFile($file))
+			{
+				$app->enqueueMessage(Text::sprintf('COM_TKDCLUB_EMAIL_ATTACHMENT_UNSAFE', $filename), 'error');
 
 				return false;
 			}
