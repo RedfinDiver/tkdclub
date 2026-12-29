@@ -96,11 +96,12 @@ class Tkdclubmember extends CMSPlugin
 		$this->allFields = array_keys($this->row->getFields());
 
 		$this->updateFields = array(
-			'street', 'zip', 'city', 'country', 'phone', 'email', 'iban',
-			'modified', 'modified_by', 'checked_out', 'checked_out_time'
+			'street', 'zip', 'city', 'country', 'phone', 'email', 'iban'
 		);
-		
-		$this->ignoreFields = array_diff($this->allFields, $this->updateFields);
+
+		// The id belongs to the Joomla user, the form shows the member's id as member_id
+		$this->ignoreFields   = array_diff($this->allFields, $this->updateFields, array('id'));
+		$this->ignoreFields[] = 'member_id';
 	}
 
 	/**
@@ -129,6 +130,17 @@ class Tkdclubmember extends CMSPlugin
 			return true;
 		}
 
+		// A user without a linked member gets the normal Joomla profile
+		if ($name == 'com_users.profile')
+		{
+			$userId = (int) (is_object($data) && !empty($data->id) ? $data->id : Factory::getApplication()->getIdentity()->id);
+
+			if (!$this->getMemberId($userId))
+			{
+				return true;
+			}
+		}
+
 		// We`re in the right form - remove the original fields
 		foreach ($form->getFieldset('default') as $field)
 		{
@@ -137,6 +149,7 @@ class Tkdclubmember extends CMSPlugin
 
 		// Add the custom registration fields to the form
 		FormHelper::addFieldPrefix('Redfindiver\\Component\\Tkdclub\\Administrator\\Field');
+		FormHelper::addRulePrefix('Redfindiver\\Plugin\\User\\Tkdclubmember\\Rule');
 		FormHelper::addFormPath(JPATH_PLUGINS . '/' . $this->_type . '/' . $this->_name . '/forms');
 
 		if($name == 'com_users.registration')
@@ -218,15 +231,22 @@ class Tkdclubmember extends CMSPlugin
 		{
 			$userId = isset($data->id) ? $data->id : 0;
 
-			if ($userId > 0)
+			$memberId = $userId > 0 ? (int) $this->getMemberId((int) $userId) : 0;
+
+			// load the data from members table
+			if ($memberId && $this->row->load($memberId))
 			{
-				// load the data from members table
-				$memberId = $this->getMemberId((int) $userId);
-				$this->row->load($memberId);
+				$data->member_id = $memberId;
 
 				// add the data to the form
 				foreach($this->allFields as $field)
 				{
+					// never overwrite data of the Joomla user (id, email) or values the user has just entered
+					if (property_exists($data, $field))
+					{
+						continue;
+					}
+
 					// a null date or no data from database is changed to empty string
 					if($this->row->$field === '0000-00-00' || !$this->row->$field)
 					{
@@ -312,6 +332,13 @@ class Tkdclubmember extends CMSPlugin
 		// get the Joomla! user-id
 		$userId = ArrayHelper::getValue($data, 'id', 0, 'int');
 
+		// Only the registration and profile form on the site contain member data. Without
+		// this check every user saved in the backend would create an empty member.
+		if (!isset($data[$isNew ? 'firstname' : 'street']))
+		{
+			return true;
+		}
+
 		if($isNew) // new user
 		{
 			$memberdata = array(
@@ -327,17 +354,28 @@ class Tkdclubmember extends CMSPlugin
 				'country'	   => $data['country'],
 				'phone'		   => $data['phone'],
 				'email'		   => $data['email'],
+				'iban'		   => $this->cleanIban($data['iban'] ?? ''),
 				'user_id'	   => $userId, // links joomla user with member
 				'member_state' => 'active',
 				'entry'		   => Factory::getDate()->toSql(),
 				'created_by'   => $userId	
 			);
 	
+			$this->row->reset();
+			$this->row->id = null;
 			$this->row->save($memberdata);
 		}
 
 		if(!$isNew) // user editing data
 		{
+			$memberId = $this->getMemberId($userId);
+
+			// the member has to be loaded first, otherwise all other fields would be emptied
+			if (!$memberId || !$this->row->load($memberId))
+			{
+				return true;
+			}
+
 			$update = array();
 			
 			// create update array only for allowed fields to update
@@ -346,8 +384,12 @@ class Tkdclubmember extends CMSPlugin
 				!empty($data[$field]) ? $update[$field] = $data[$field] : null;
 			}
 
+			if (isset($update['iban']))
+			{
+				$update['iban'] = $this->cleanIban($update['iban']);
+			}
+
 			// save the data
-			$this->row->id = $this->getMemberId($userId);
 			$this->row->save($update, '', $this->ignoreFields);
 		}
 		
@@ -355,7 +397,19 @@ class Tkdclubmember extends CMSPlugin
 	}
 
 	/**
-	 * Get the data from the members table by user_id
+	 * Bring an IBAN in the format used in the members table
+	 *
+	 * @param   string  $iban  the IBAN as entered by the user
+	 *
+	 * @return  string  without spaces and in capital letters
+	 */
+	protected function cleanIban($iban)
+	{
+		return strtoupper(preg_replace('/\s+/u', '', (string) $iban));
+	}
+
+	/**
+	 * Get the id of the member linked with the Joomla user
 	 */
 	public function getMemberId($user_id)
 	{

@@ -204,6 +204,8 @@
             required="true"
             filter="string"
             class="validate-iban"
+            validate="iban"
+            message="PLG_USER_TKDCLUBMEMBER_IBAN_INVALID"
             size="30"
         />
 

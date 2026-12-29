@@ -119,6 +119,8 @@
             required="true"
             filter="string"
             class="validate-iban"
+            validate="iban"
+            message="PLG_USER_TKDCLUBMEMBER_IBAN_INVALID"
             size="30"
         />
 
@@ -170,7 +172,7 @@
     <fieldset name="club_data" label="PLG_USER_TKDCLUBMEMBER_CLUB_DATA">
 
         <field 
-            name="id"
+            name="member_id"
             type="text"
             label="PLG_USER_TKDCLUBMEMBER_MEMBER_ID"
             description="PLG_USER_TKDCLUBMEMBER_NOTEDITABLE_DESC"
