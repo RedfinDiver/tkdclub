@@ -280,7 +280,7 @@ class ParticipantModel extends FormModel
      */
     public function prepareDataforEmail($data, $params)
     {   
-        $store_data = $data['store_data'] === 1 ? $store_data = Text::_('JYES') : $store_data = Text::_('JNO');
+        $store_data = empty($data['store_data']) ? Text::_('JNO') : Text::_('JYES');
         $field_text = '';
 
         $field_text .= Text::_('COM_TKDCLUB_PARTICIPANT_FIRSTNAME') . ': ' . $data['firstname'] . "\r\n";
