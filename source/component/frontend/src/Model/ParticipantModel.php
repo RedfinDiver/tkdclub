@@ -191,6 +191,11 @@ class ParticipantModel extends FormModel
     /**
      * Method to get data for an event
      *
+     * @param   integer  $event_id  The id of the event, taken from the state if not given.
+     *
+     * @return  array  Data of the event.
+     *
+     * @throws  Exception  Error 404 if the event does not exist
      */
     public function getEvent($event_id = 0)
     {   
@@ -209,6 +214,12 @@ class ParticipantModel extends FormModel
 
         $db->setQuery($query);
         $event_data = $db->loadAssoc();
+
+        if (!$event_data)
+        {
+            throw new Exception(Text::_('COM_TKDCLUB_EVENT_NOT_FOUND'), 404);
+        }
+
         $event_data['subscribed'] = $this->getSubscribedParticipants($event_id);
 
         return $event_data;
