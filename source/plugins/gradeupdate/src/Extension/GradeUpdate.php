@@ -9,6 +9,7 @@ namespace Redfindiver\Plugin\Content\GradeUpdate\Extension;
 
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Content\Site\Helper\RouteHelper;
@@ -26,15 +27,20 @@ class GradeUpdate extends CMSPlugin
     use DatabaseAwareTrait;
 
     /**
+     * Load the language file on instantiation.
+     *
+     * @var    boolean
+     */
+    protected $autoloadLanguage = true;
+
+    /**
      * Changes the entries of grade and lastpromotion in the members-table after
      * publishing (means passing) the promotion-participation in the candidates-view.
-     * 
-     * @todo error handling, message if updating fails
      */
     public function onContentChangeState ($context, $pks, $value)
     {
        // First check if its the right context, otherwise exit the plugin
-        if ($context != 'com_tkdclub.candidate' || $value == 0 || $value == 2)
+        if ($context != 'com_tkdclub.candidate' || $value != 1)
         {
             return;
         }
@@ -42,6 +48,14 @@ class GradeUpdate extends CMSPlugin
         foreach ($pks as $i => $pk)
         {
             $memberData = $this->getMemberData($pk);
+
+            // the promotion does not exist anymore
+            if (!$memberData)
+            {
+                $this->warn('PLG_CONTENT_GRADEUPDATE_NO_PROMOTION', (int) $pk);
+                continue;
+            }
+
             $this->setMemberData($memberData->id_candidate, $memberData->grade_achieve, $memberData->date);
         }
         
@@ -53,7 +67,7 @@ class GradeUpdate extends CMSPlugin
      * 
      * @param   integer     $id_candidate
      * 
-     * @return  object
+     * @return  object|null  null if the candidate or the promotion does not exist
      */
     protected function getMemberData($id_candidate)
     {
@@ -75,7 +89,7 @@ class GradeUpdate extends CMSPlugin
      * @param   string      $grade_achieve
      * @param   string      $date_exam
      * 
-     * @return  boolean     True on success
+     * @return  boolean     True if the member was updated
      */
     protected function setMemberData($member_id, $grade_achieve, $date_exam)
     {
@@ -83,10 +97,72 @@ class GradeUpdate extends CMSPlugin
                     ->bootComponent('com_tkdclub')
                     ->getMVCFactory()
                     ->createTable('Members', 'Administrator');
-       
-        $table->load($member_id);
+
+        // without this check a new and empty member would be stored
+        if (!$member_id || !$table->load($member_id))
+        {
+            $this->warn('PLG_CONTENT_GRADEUPDATE_NO_MEMBER', (int) $member_id);
+
+            return false;
+        }
+
+        $name = htmlspecialchars($table->firstname . ' ' . $table->lastname, ENT_QUOTES, 'UTF-8');
+
+        // dates are in the format YYYY-mm-dd, so they can be compared as strings
+        $older   = (string) $table->lastpromotion > $date_exam;
+        $sameDay = (string) $table->lastpromotion === $date_exam;
+        $newRank = $this->getRank($grade_achieve);
+        $oldRank = $this->getRank($table->grade);
+
+        // never replace a newer promotion, on the same day (double promotion) the higher grade counts
+        if ($older || ($sameDay && $newRank < $oldRank))
+        {
+            $this->warn('PLG_CONTENT_GRADEUPDATE_NOT_CHANGED', $name, htmlspecialchars($table->grade, ENT_QUOTES, 'UTF-8'));
+
+            return false;
+        }
+
         $table->lastpromotion = $date_exam;
         $table->grade = $grade_achieve;
-        $table->store();
+
+        if (!$table->store())
+        {
+            $this->warn('PLG_CONTENT_GRADEUPDATE_NOT_SAVED', $name);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Makes grades comparable: 10. Kup = -10 ... 1. Kup = -1, 1. Dan = 1 ...
+     *
+     * @param   string  $grade  e.g. "8. Kup" or "1. Dan"
+     *
+     * @return  integer  the higher the number, the higher the grade
+     */
+    protected function getRank($grade)
+    {
+        if (!preg_match('/^\s*(\d+)\.?\s*(Kup|Dan)/i', (string) $grade, $match))
+        {
+            // no grade yet
+            return -100;
+        }
+
+        return strtolower($match[2]) === 'dan' ? (int) $match[1] : -(int) $match[1];
+    }
+
+    /**
+     * Shows a translated warning
+     *
+     * @param   string  $key   language key
+     * @param   mixed   $args  values for the placeholders
+     *
+     * @return  void
+     */
+    protected function warn($key, ...$args)
+    {
+        $this->getApplication()->enqueueMessage(Text::sprintf($key, ...$args), 'warning');
     }
 }
