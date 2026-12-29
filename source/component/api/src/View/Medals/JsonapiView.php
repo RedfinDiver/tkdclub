@@ -24,9 +24,9 @@ class JsonapiView extends BaseApiView
      */
     protected $fieldsToRenderItem = [
         'date',
-        'winner1',
-        'winner2',
-        'winner3',
+        'winner_1',
+        'winner_2',
+        'winner_3',
         'placing',
         'championship',
         'type',
@@ -41,12 +41,35 @@ class JsonapiView extends BaseApiView
      */
     protected $fieldsToRenderList = [
         'date',
-        'winner1',
-        'winner2',
-        'winner3',
+        'winner_1',
+        'winner_2',
+        'winner_3',
         'placing',
         'championship',
         'type',
         'class'
     ];
+
+    /**
+     * Prepare the item before it is rendered
+     *
+     * @param   object  $item  The medal
+     *
+     * @return  object
+     *
+     * @since   6.0.1
+     */
+    protected function prepareItem($item)
+    {
+        // For a single medal the model collects the winners in one field for the form
+        if (isset($item->winner_ids))
+        {
+            foreach (array(1, 2, 3) as $i)
+            {
+                $item->{'winner_' . $i} = $item->winner_ids[$i - 1] ?? null;
+            }
+        }
+
+        return parent::prepareItem($item);
+    }
 }

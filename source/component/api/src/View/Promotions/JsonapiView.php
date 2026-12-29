@@ -27,7 +27,7 @@ class JsonapiView extends BaseApiView
         'city',
         'type',
         'examiner_name',
-        'examiner_adress',
+        'examiner_address',
         'promotion_state'
     ];
 
@@ -42,7 +42,7 @@ class JsonapiView extends BaseApiView
         'city',
         'type',
         'examiner_name',
-        'examiner_adress',
+        'examiner_address',
         'promotion_state'
     ];
 }
