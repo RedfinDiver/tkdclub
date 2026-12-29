@@ -179,11 +179,11 @@ $columns   = 10;
                                                 $attachments = json_decode($item->attachments, true);
                                                 $astring = '';
                                                 foreach ($attachments as $file => $filename) {
-                                                    $astring .= $filename . '<br>';
+                                                    $astring .= $this->escape($filename) . '<br>';
                                                 }
                                                 
                                             ?>
-                                            <span class="far fa-folder hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_ATTACHMENTS') ?>" data-bs-content="<?php echo $astring ?>"></span>
+                                            <span class="far fa-folder hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_ATTACHMENTS') ?>" data-bs-content="<?php echo $this->escape($astring) ?>"></span>
                                         <?php endif; ?>
                                         
                                         <?php
