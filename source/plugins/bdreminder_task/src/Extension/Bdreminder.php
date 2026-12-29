@@ -89,28 +89,35 @@ final class Bdreminder extends CMSPlugin implements SubscriberInterface
      */
     protected function remindBirthdays(ExecuteTaskEvent $event): int
     {
-       // Load the parameters
-       $states  = $event->getArgument('params')->reminder_for_status ?? '';
-       $groups   = $event->getArgument('params')->reminder_to ?? '';
+		$this->loadAdminLanguage();
 
-       // check for todays birthdays
+		// Load the parameters
+		$params = $event->getArgument('params');
+		$states = (array) ($params->reminder_for_status ?? 'active');
+		$groups = (array) ($params->reminder_to ?? array());
+
+		// check for todays birthdays
 		$birthdays = $this->getBirthdays($states);
 
 		// no birthdays, abort
 		if (!$birthdays) {
+			$this->logTask(Text::_('PLG_TASK_BDREMINDER_NO_BIRTHDAYS'));
+
 			return Status::OK;
 		}
 
         $recipients = $this->getRecipients($groups);
 
         if (!$recipients) {
+            $this->logTask(Text::_('PLG_TASK_BDREMINDER_NO_RECIPIENTS'), 'error');
+
             return Status::KNOCKOUT;
         }
 
         // Get the email sender
 		$Config  = Factory::getConfig();
 		$mailFrom = $Config->get('mailfrom');
-		$fromName = ComponentHelper::getParams('com_tkdclub')->get('club_name', 'TKD Club component');
+		$fromName = ComponentHelper::getParams('com_tkdclub')->get('club_name') ?: 'TKD Club';
 
 		$nl = "\r\n";
 		$email_subject = $fromName . ': ' . Text::_('PLG_TASK_BDREMINDER_EMAIL_SUBJECT');
@@ -132,17 +139,52 @@ final class Bdreminder extends CMSPlugin implements SubscriberInterface
 		}
 
 		// Send the emails
+		$failed = array();
+
 		foreach ($recipients as $recipient) {
 			$mailer = Factory::getMailer();
 			$mailer->setSender(array($mailFrom, $fromName));
-			$mailer->addCc($recipient);
+			$mailer->addRecipient($recipient);
 			$mailer->setSubject($email_subject);
 			$mailer->setBody($email_body);
-			$mailer->send();
+
+			try {
+				$sent = $mailer->Send();
+			} catch (\Exception $e) {
+				$sent = false;
+			}
+
+			if ($sent !== true) {
+				$failed[] = $recipient;
+			}
 		}
+
+		if ($failed) {
+			$this->logTask(Text::sprintf('PLG_TASK_BDREMINDER_EMAIL_FAILED', implode(', ', $failed)), 'error');
+
+			return Status::KNOCKOUT;
+		}
+
+		$this->logTask(Text::_('PLG_TASK_BDREMINDER_EMAIL_SUCCSESS'));
 
         return Status::OK;
     }
+
+    /**
+	 * Load the language file in the default language of the admin panel, the emails are sent in this language.
+	 * A task started by the console runs in English, so autoloading is not sufficient.
+	 *
+	 * @return  void
+	 */
+	private function loadAdminLanguage(): void
+	{
+		$lang      = $this->getApplication()->getLanguage();
+		$adminLang = ComponentHelper::getParams('com_languages')->get('administrator');
+
+		// An installed plugin has its language files in the administrator folder
+		$lang->load('plg_task_bdreminder', JPATH_ADMINISTRATOR, $adminLang, true, false)
+			|| $lang->load('plg_task_bdreminder', JPATH_PLUGINS . '/task/bdreminder', $adminLang, true, false);
+	}
 
     /**
 	 * Fetch data from database for today birthdays

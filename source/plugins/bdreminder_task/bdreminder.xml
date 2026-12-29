@@ -2,11 +2,11 @@
 <extension version="5.0.0" type="plugin" group="task" method="upgrade">
 	<name>plg_task_bdreminder</name>
 	<author>Markus Moser</author>
-	<creationDate>March 2024</creationDate>
+	<creationDate>December 2026</creationDate>
 	<copyright>(C) Markus Moser</copyright>
 	<license>GNU General Public License version 3 or later</license>
 	<authorEmail>redfindiver@gmail.com</authorEmail>
-	<version>6.0.0</version>
+	<version>6.0.1</version>
 	<description>PLG_TASK_BDREMINDER_DESCRIPTION</description>
 	<namespace path="src">Redfindiver\Plugin\Task\Bdreminder</namespace>
 	<scriptfile>install.php</scriptfile>
