@@ -180,7 +180,7 @@ class TkdclubHelper
         else
         {
             !$assist1 || $assist1 && $assist1_paid ? $check1 = true : $check1 = false;
-            !$assist2 || $assist2 && $assist2_paid ? $check2 = true : $check1 = false;
+            !$assist2 || $assist2 && $assist2_paid ? $check2 = true : $check2 = false;
             !$assist3 || $assist3 && $assist3_paid ? $check3 = true : $check3 = false;
 
             // All checks good --> training is entirly paid

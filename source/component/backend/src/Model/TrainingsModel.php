@@ -206,11 +206,15 @@ class TrainingsModel extends ListModel
         // Filter by trainer
         $trainerselect = $this->getState('filter.trainer');
         if (!empty($trainerselect)) {
+            // The brackets keep the OR separated from the other filters
             $query
-                ->where($db->quoteName('a.trainer') . ' = :trainer', 'OR')
-                ->where($db->quoteName('a.assist1') . ' = :assist1', 'OR')  
-                ->where($db->quoteName('a.assist2') . ' = :assist2', 'OR') 
-                ->where($db->quoteName('a.assist3') . ' = :assist3', 'OR')
+                ->where(
+                    '(' . $db->quoteName('a.trainer') . ' = :trainer'
+                        . ' OR ' . $db->quoteName('a.assist1') . ' = :assist1'
+                        . ' OR ' . $db->quoteName('a.assist2') . ' = :assist2'
+                        . ' OR ' . $db->quoteName('a.assist3') . ' = :assist3'
+                        . ')'
+                )
                 ->bind([':trainer', ':assist1', ':assist2', ':assist3'], $trainerselect, ParameterType::INTEGER);
         }
 
@@ -226,46 +230,24 @@ class TrainingsModel extends ListModel
         $stateselect = $this->getState('filter.payment_state');
         if (is_numeric($stateselect))
         {
+            // Same rules as in TkdclubHelper::getpaystate(), an empty assistent is stored as 0 or NULL
+            $paid = '(a.trainer_paid = 1 OR a.assist1_paid = 1 OR a.assist2_paid = 1 OR a.assist3_paid = 1)';
+            $open = '(a.trainer_paid = 0'
+                . ' OR (COALESCE(a.assist1, 0) > 0 AND a.assist1_paid = 0)'
+                . ' OR (COALESCE(a.assist2, 0) > 0 AND a.assist2_paid = 0)'
+                . ' OR (COALESCE(a.assist3, 0) > 0 AND a.assist3_paid = 0))';
+
             if ($stateselect == 0)
             {
-                $query->where('trainer_paid=0')->where('assist1_paid=0')->where('assist2_paid=0')->where('assist3_paid=0');
+                $query->where('NOT ' . $paid);
             }
             elseif ($stateselect == 1)
             {
-                $condition1 = '(trainer_paid=1)';
-                $condition2 = '((`assist1`> 0 AND `assist1_paid`= 1) OR `assist1`= 0 )';
-                $condition3 = '((`assist2`> 0 AND `assist2_paid`= 1) OR `assist2`= 0 )';
-                $condition4 = '((`assist3`> 0 AND `assist3_paid`= 1) OR `assist3`= 0 )';
-
-                $query->where($condition1)->where($condition2)->where($condition3)->where($condition4);
+                $query->where('NOT ' . $open);
             }
             elseif ($stateselect == 2)
             {
-                $condition1 = '(trainer_paid=1 AND
-                 ((assist1>0 AND assist1_paid=0) OR
-                  (assist2>0 AND assist2_paid=0) OR
-                  (assist3>0 AND assist3_paid=0)
-                ))';
-
-                $condition2 = '(assist1_paid=1 AND 
-                 ((trainer_paid=0) OR
-                  (assist2>0 AND assist2_paid=0) OR
-                  (assist3>0 AND assist3_paid=0)
-                ))';
-
-                $condition3 = '(assist2_paid=1 AND
-                 ((trainer_paid=0) OR
-                  (assist1>0 AND assist1_paid=0) OR
-                  (assist3>0 AND assist3_paid=0)
-                ))';
-
-                $condition4 = '(assist3_paid=1 AND
-                 ((trainer_paid=0) OR
-                  (assist1>0 AND assist1_paid=0) OR
-                  (assist2>0 AND assist2_paid=0)
-                ))';
-
-                $query->where($condition1, 'OR')->where($condition2, 'OR')->where($condition3, 'OR')->where($condition4, 'OR');
+                $query->where($paid)->where($open);
             }
         }
 
