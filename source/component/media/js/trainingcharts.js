@@ -198,7 +198,8 @@ Tkdclub.addDataToTable = function (id, data) {
         rows += '<td><strong>' + trainer.sums.unpaid + '</strong></td>';
         rows += '<td><strong>' + trainer.sums.unpaid_sum + '</strong></td>';
 
-        if (trainer.sums.unpaid > 0) {
+        // The button is only shown to users who are allowed to pay
+        if (trainer.sums.unpaid > 0 && Joomla.getOptions('com_tkdclub.canPay')) {
             var url_pay = 'index.php?option=com_tkdclub&view=statistics&task=trainings.paytrainings&member_id='
                 + trainer.trainer_id
                 + '&name=' + encodeURIComponent(trainer.trainer_name)

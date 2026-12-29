@@ -80,26 +80,30 @@ class HtmlView extends BaseHtmlView
             }
         }
 
-        $export = $toolbar->dropdownButton('download-group')
-		->text('COM_TKDCLUB_EXPORT')
-		->toggleSplit(false)
-		->icon('fa fa-file-download')
-		->buttonClass('btn btn-action')
-		->listCheck(false);
+        // The export needs this permission, see ExportController
+        if ($canDo->get('core.edit'))
+        {
+            $export = $toolbar->dropdownButton('download-group')
+                ->text('COM_TKDCLUB_EXPORT')
+                ->toggleSplit(false)
+                ->icon('fa fa-file-download')
+                ->buttonClass('btn btn-action')
+                ->listCheck(false);
 
-        $dlchild = $export->getChildToolbar();
+            $dlchild = $export->getChildToolbar();
 
-        $dlchild->standardButton('download-all')
-		->icon('fa fa-file-download')
-		->text('COM_TKDCLUB_EXPORT_ALL_CSV')
-		->task('export.promotions')
-		->listCheck(false);
+            $dlchild->standardButton('download-all')
+                ->icon('fa fa-file-download')
+                ->text('COM_TKDCLUB_EXPORT_ALL_CSV')
+                ->task('export.promotions')
+                ->listCheck(false);
 
-		$dlchild->standardButton('download-html')
-		->icon('fa fa-file-download')
-		->text('COM_TKDCLUB_EXPORT_CSV')
-		->task('export.promotions')
-		->listCheck(true);
+            $dlchild->standardButton('download-html')
+                ->icon('fa fa-file-download')
+                ->text('COM_TKDCLUB_EXPORT_CSV')
+                ->task('export.promotions')
+                ->listCheck(true);
+        }
 
         if ($canDo->get('core.admin'))
         {

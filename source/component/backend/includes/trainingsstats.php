@@ -7,6 +7,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
@@ -117,7 +118,10 @@ if ($filter_trainer && !$filter_type && !$filter_year)
     echo 'Insgesamt '.$this->total . ' Trainings von '. $trainer_data->trainer_name. ' in der Datenbank'. ', davon '.$as_trainer . ' als Trainer' .' und '. $as_assistent .' als Assistent'.'</br>';
     echo $sum_text_trainer;
 
-    if ($trainer_data->sums['unpaid'] > 0)
+    // Paying needs this permission, see TrainingsController
+    $can_pay = Factory::getApplication()->getIdentity()->authorise('core.edit', 'com_tkdclub');
+
+    if ($can_pay && $trainer_data->sums['unpaid'] > 0)
     {
         $url = Route::_( 'index.php?option=com_tkdclub&task=trainings.paytrainings&member_id=' . $trainer_data->trainer_id . '&name=' . $trainer_data->trainer_name . '&' . Session::getFormToken() .'=1');
         $button = '<a class="btn btn-success mt-3" target="_self" href="' . $url .'" ><span class="icon-publish"></span> alle Trainings als bezahlt speichern</a>';

@@ -88,26 +88,30 @@ class HtmlView extends BaseHtmlView
             $toolbar->appendButton('confirm', 'COM_TKDKLUB_PARTICIPANT_GDPR_DELETE_MESSAGE', 'flash', 'COM_TKDKLUB_PARTICIPANT_GDPR_DELETE', 'participants.delete_gdpr');
         }
 
-        $export = $toolbar->dropdownButton('download-group')
-		->text('COM_TKDCLUB_EXPORT')
-		->toggleSplit(false)
-		->icon('fa fa-file-download')
-		->buttonClass('btn btn-action')
-		->listCheck(false);
+        // The export needs this permission, see ExportController
+        if ($canDo->get('core.edit'))
+        {
+            $export = $toolbar->dropdownButton('download-group')
+                ->text('COM_TKDCLUB_EXPORT')
+                ->toggleSplit(false)
+                ->icon('fa fa-file-download')
+                ->buttonClass('btn btn-action')
+                ->listCheck(false);
 
-        $dlchild = $export->getChildToolbar();
+            $dlchild = $export->getChildToolbar();
 
-        $dlchild->standardButton('download-all')
-		->icon('fa fa-file-download')
-		->text('COM_TKDCLUB_EXPORT_ALL_CSV')
-		->task('export.participants')
-		->listCheck(false);
+            $dlchild->standardButton('download-all')
+                ->icon('fa fa-file-download')
+                ->text('COM_TKDCLUB_EXPORT_ALL_CSV')
+                ->task('export.participants')
+                ->listCheck(false);
 
-		$dlchild->standardButton('download-html')
-		->icon('fa fa-file-download')
-		->text('COM_TKDCLUB_EXPORT_CSV')
-		->task('export.participants')
-		->listCheck(true);
+            $dlchild->standardButton('download-html')
+                ->icon('fa fa-file-download')
+                ->text('COM_TKDCLUB_EXPORT_CSV')
+                ->task('export.participants')
+                ->listCheck(true);
+        }
 
 
         if ($canDo->get('core.admin')) {

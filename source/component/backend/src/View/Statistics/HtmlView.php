@@ -44,6 +44,11 @@ class HtmlView extends BaseHtmlView
     public function display($tpl = null)
     {
         $this->addToolbar();
+
+        // The button is created by trainingcharts.js, paying needs this permission, see TrainingsController
+        $canDo = ContentHelper::getActions('com_tkdclub');
+        $this->getDocument()->addScriptOptions('com_tkdclub.canPay', (bool) $canDo->get('core.edit'));
+
         parent::display($tpl);
     }
 
