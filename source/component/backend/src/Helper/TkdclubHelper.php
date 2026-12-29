@@ -336,7 +336,7 @@ class TkdclubHelper
                 'president' => Text::_('COM_TKDCLUB_SELECT_PRESIDENT'),
                 'vpresident'=> Text::_('COM_TKDCLUB_SELECT_VICE_PRESIDENT'),
                 'treasurer' => Text::_('COM_TKDCLUB_SELECT_TREASURER'),
-                'secratary' => Text::_('COM_TKDCLUB_SELECT_SECRETARY'),
+                'secretary' => Text::_('COM_TKDCLUB_SELECT_SECRETARY'),
                 'trainer'   => Text::_('COM_TKDCLUB_SELECT_TRAINER_IN_MEMBERFORM')
             );
         }
@@ -345,7 +345,7 @@ class TkdclubHelper
                 'president' => Text::_('COM_TKDCLUB_SELECT_PRESIDENT_FEMALE'),
                 'vpresident'=> Text::_('COM_TKDCLUB_SELECT_VICE_PRESIDENT_FEMALE'),
                 'treasurer' => Text::_('COM_TKDCLUB_SELECT_TREASURER_FEMALE'),
-                'secratary' => Text::_('COM_TKDCLUB_SELECT_SECRETARY_FEMALE'),
+                'secretary' => Text::_('COM_TKDCLUB_SELECT_SECRETARY_FEMALE'),
                 'trainer'   => Text::_('COM_TKDCLUB_SELECT_TRAINER_IN_MEMBERFORM_FEMALE')
             );
 

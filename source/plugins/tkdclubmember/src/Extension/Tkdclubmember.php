@@ -514,7 +514,7 @@ class Tkdclubmember extends CMSPlugin
 			'president'     => Text::_('PLG_USER_TKDCLUBMEMBER_PRESIDENT'),
 			'vpresident'	=> Text::_('PLG_USER_TKDCLUBMEMBER_VPRESIDENT'),
 			'treasurer' 	=> Text::_('PLG_USER_TKDCLUBMEMBER_TRAESURER'),
-			'secratary'		=> Text::_('PLG_USER_TKDCLUBMEMBER_SECRATARY'),
+			'secretary'		=> Text::_('PLG_USER_TKDCLUBMEMBER_SECRETARY'),
 			'trainer'		=> Text::_('PLG_USER_TKDCLUBMEMBER_TRAINER')
 		);
 
