@@ -124,7 +124,10 @@ class MemberController extends FormController
         
         $model = $this->getModel();
 
-        if (!$model->deleteFile($file_path))
+        // The same file is stored only once, keep it as long as another member needs it
+        $keep_file = $model->isUsedByOthers($member_id, $file_path);
+
+        if (!$keep_file && !$model->deleteFile($file_path))
         {
             // Something went wrong, inform the user
             $app->enqueueMessage(Text::_('COM_TKDCLUB_MEMBER_FILE_DELETE_ERROR'), 'error');
@@ -140,7 +143,8 @@ class MemberController extends FormController
             return false;
         }
 
-        $app->enqueueMessage(Text::sprintf('COM_TKDCLUB_MEMBER_FILE_DELETED', $file_name,), 'notice');
+        $message = $keep_file ? 'COM_TKDCLUB_MEMBER_FILE_DETACHED' : 'COM_TKDCLUB_MEMBER_FILE_DELETED';
+        $app->enqueueMessage(Text::sprintf($message, $file_name), 'notice');
         $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=member&layout=edit&id='.$member_id, false));
 
         return true;

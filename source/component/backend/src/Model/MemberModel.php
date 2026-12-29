@@ -329,6 +329,45 @@ class MemberModel extends AdminModel
     }
     
     /**
+     * Method to check if a file is attached to another member, too
+     *
+     * The name on the server is the hash of the content, so the same file is
+     * stored only once, no matter how many members it is attached to
+     *
+     * @param   INT      $member_id     id of the member to leave out
+     * @param   STRING   $file_path     full file path
+     *
+     * @return  boolean  TRUE if at least one other member needs the file
+     */
+    public function isUsedByOthers($member_id, $file_path)
+    {
+        $search = '%' . basename($file_path) . '%';
+
+        $db = Factory::getDbo();
+        $query = $db->getQuery(true);
+        $query->select($db->quoteName('attachments'))
+                ->from($db->quoteName('#__tkdclub_members'))
+                ->where($db->quoteName('id') . ' != :id')
+                ->where($db->quoteName('attachments') . ' LIKE :search')
+                ->bind(':id', $member_id, ParameterType::INTEGER)
+                ->bind(':search', $search);
+
+        foreach ($db->setQuery($query)->loadColumn() as $attachments)
+        {
+            // Compare the real paths, the same path can be written in different ways
+            foreach (array_keys((array) json_decode($attachments, true)) as $other_path)
+            {
+                if (realpath($other_path) === realpath($file_path))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Method to delete a file from file-system
      *
      * @return  mixed    FALSE if there is no data
