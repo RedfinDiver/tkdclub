@@ -10,6 +10,8 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 
 /**
@@ -34,6 +36,46 @@ class PromotionModel extends AdminModel
     public function getTable($type = 'Promotions', $prefix = 'Administrator', $config = array())
     {
         return parent::getTable($type, $prefix, $config);
+    }
+
+    /**
+     * Method to delete one or more promotions
+     *
+     * Promotions with candidates are part of the history of the members, so nothing
+     * is deleted if there is at least one of them in the selection
+     *
+     * @param   array    $pks  An array of record primary keys.
+     *
+     * @return  boolean  True if successful, false if an error occurs.
+     */
+    public function delete(&$pks)
+    {
+        $db = Factory::getDbo();
+        $query = $db->getQuery(true);
+        $query->select($db->quoteName(['p.date', 'p.city']))
+            ->select('COUNT(*) AS ' . $db->quoteName('candidates'))
+            ->from($db->quoteName('#__tkdclub_promotions', 'p'))
+            ->join('INNER', $db->quoteName('#__tkdclub_candidates', 'c') . ' ON c.id_promotion = p.id')
+            ->whereIn($db->quoteName('p.id'), array_map('intval', (array) $pks))
+            ->group($db->quoteName(['p.id', 'p.date', 'p.city']));
+
+        $used = array();
+
+        foreach ($db->setQuery($query)->loadObjectList() as $promotion)
+        {
+            $used[] = HTMLHelper::_('date', $promotion->date, Text::_('DATE_FORMAT_LC4')) . ' ('
+                . htmlspecialchars($promotion->city, ENT_QUOTES, 'UTF-8') . ', '
+                . Text::plural('COM_TKDCLUB_PROMOTION_N_CANDIDATES', $promotion->candidates) . ')';
+        }
+
+        if ($used)
+        {
+            $this->setError(Text::sprintf('COM_TKDCLUB_PROMOTION_DELETE_HAS_CANDIDATES', implode('<br>', $used)));
+
+            return false;
+        }
+
+        return parent::delete($pks);
     }
         
     /**

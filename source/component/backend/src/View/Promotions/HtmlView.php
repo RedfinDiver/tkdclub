@@ -73,7 +73,7 @@ class HtmlView extends BaseHtmlView
 
             if ($canDo->get('core.delete'))
             {
-                $childBar->delete('cpromotions.delete')
+                $childBar->delete('promotions.delete')
                 ->text('JTOOLBAR_DELETE')
                 ->message('COM_TKDCLUB_PROMOTION_DELETE_QUESTION')
                 ->listCheck(true);
