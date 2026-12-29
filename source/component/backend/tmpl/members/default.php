@@ -27,6 +27,12 @@ $wa->useScript('com_tkdclub.iban')
     ->useStyle('com_tkdclub.tkdclub-admin');
 
 /**
+ * Show functions, notes, attachments and picture when hovering the icons. The content is
+ * read as HTML twice (attribute and popover), so texts from the database are escaped twice
+ */
+HTMLHelper::_('bootstrap.popover', '.hasPopover', ['trigger' => 'hover']);
+
+/**
  * Get some variables
  */
 $user      = Factory::getUser();
@@ -159,17 +165,17 @@ $columns   = 10;
                                                 $translation = TkdclubHelper::getFunctionTranslation($item->sex);
                                                 $fstring = '';
                                                 foreach ($functions as $function) {
-                                                    array_key_exists($function, $translation) ? $fstring .= $translation[$function] . "<br>" : $fstring .= $function . "<br>";
+                                                    array_key_exists($function, $translation) ? $fstring .= $translation[$function] . "<br>" : $fstring .= $this->escape($function) . "<br>";
                                                 }
                                             ?>
-                                            <span class="far fa-star hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_FUNCTIONS') ?>" data-bs-content="<?php echo $fstring ?>"></span>
+                                            <span class="far fa-star hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_FUNCTIONS') ?>" data-bs-content="<?php echo $this->escape($fstring) ?>"></span>
                                         <?php endif; ?>
                                         
                                         <?php
                                         // Notes
                                         if (!empty($item->notes_taekwondo) || !empty($item->notes_personel) || !empty($item->notes_clubdata)) : ?>
                                             <?php $notes = $item->notes_taekwondo . "\n" . $item->notes_personel . "\n" . $item->notes_clubdata?>
-                                            <span class="far fa-clipboard hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_NOTES') ?>" data-bs-content="<?php echo $this->escape($notes) ?>"></span>
+                                            <span class="far fa-clipboard hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_NOTES') ?>" data-bs-content="<?php echo $this->escape(nl2br($this->escape(trim($notes)))) ?>"></span>
                                         <?php endif; ?>
                                         
                                         <?php
@@ -189,7 +195,7 @@ $columns   = 10;
                                         <?php
                                         // Image 
                                         if (!empty($item->image)) : ?>
-                                            <span class="far fa-user hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_PICTURE') ?>" data-bs-content="<?php echo "<img src='" . Uri::root() . $item->image . "'>" ?>"></span>
+                                            <span class="far fa-user hasPopover" data-bs-original-title="<?php echo Text::_('COM_TKDCLUB_MEMBER_PICTURE') ?>" data-bs-content="<?php echo $this->escape('<img class="img-fluid" src="' . $this->escape(Uri::root() . $item->image) . '">') ?>"></span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?php echo $this->escape($item->phone); ?></td>
