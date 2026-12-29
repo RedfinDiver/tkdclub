@@ -122,7 +122,8 @@ $filter_payment_state  = $this->state->get('filter.payment_state');
                                                     2 => Text::_('COM_TKDCLUB_TRAINING_PARTLY_PAID')
                                                 );
                                                 ?>
-                                        <span class="<?php echo $classes[$state]; ?>" title="" data-original-title="<?php echo $tooltip[$state]; ?>"></span>
+                                        <span class="<?php echo $classes[$state]; ?>" title="<?php echo $tooltip[$state]; ?>" aria-hidden="true"></span>
+                                        <span class="visually-hidden"><?php echo $tooltip[$state]; ?></span>
 
                                     </td>
 
