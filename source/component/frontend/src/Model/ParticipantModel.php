@@ -60,7 +60,7 @@ class ParticipantModel extends FormModel
         // from javascript event in reload_fields.js
         if ($input->exists('group'))
         {
-            $group = $input->getIn('group');
+            $group = $input->getInt('group');
         }
 
         // Get the data from POST
@@ -246,7 +246,8 @@ class ParticipantModel extends FormModel
             return Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_PLACES');
         }
 
-        if ($params->get('block_form_deadline') && new \DateTime() > new \DateTime($event['deadline']))
+        // The day of the deadline is the last possible day
+        if ($params->get('block_form_deadline') && HTMLHelper::_('date', 'now', 'Y-m-d') > $event['deadline'])
         {
             return Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_DEADLINE');
         }

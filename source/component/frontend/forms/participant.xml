@@ -16,7 +16,8 @@
     <fieldset name="participant_data">
         
         <field 
-            name="registered" type="text"
+            name="registered" type="number"
+            min="1" step="1" validate="number"
             class="required validate-numeric"
             label="COM_TKDCLUB_PARTICIPANT_SUM"
             description="COM_TKDCLUB_PARTICIPANT_SUM_DESC"

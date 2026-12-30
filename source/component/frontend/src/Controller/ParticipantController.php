@@ -67,6 +67,10 @@ class ParticipantController extends FormController
             throw new \Exception($model->getError(), 500);
         }
 
+        // The form is displayed again after an error, for a group with the fields for multiple subscriptions
+        $form_url = Route::_('index.php?option=com_tkdclub&view=participant&event_id=' . $event_id
+            . (empty($data['group']) ? '' : '&group=1') . '&Itemid=' . $item_id, false);
+
         // Contains only filtered values of fields that are defined in the form
         $validData = $model->validate($form, $data);
 
@@ -87,7 +91,7 @@ class ParticipantController extends FormController
             $app->setUserState('com_tkdclub.participant.data', $data);
 
             // Redirect back to the contact form.
-            $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participant&Itemid='. $item_id, false));
+            $this->setRedirect($form_url);
 
             return false;
         }
@@ -103,9 +107,7 @@ class ParticipantController extends FormController
             // save form data in session
             $app->setUserState('com_tkdclub.participant.data', $data);
 
-            // The group shows the fields for multiple subscriptions again
-            $group = empty($validData['group']) ? '' : '&group=1';
-            $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participant&event_id=' . $event_id . $group . '&Itemid=' . $item_id, false));
+            $this->setRedirect($form_url);
 
             return false;
         }
@@ -173,7 +175,7 @@ class ParticipantController extends FormController
         $item_id = $app->input->getInt('item_id');
         $todo = $app->input->getString('todo');
 
-        if ($todo = 'reset')
+        if ($todo === 'reset')
         {
             // empty session data
             $app->setUserState('com_tkdclub.participant.data', '');
@@ -181,7 +183,7 @@ class ParticipantController extends FormController
         }
 
         // Redirect back to the contact form.
-        $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participant&event_id='. $event_id . '&Itemid=' . $item_id));
+        $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participant&event_id='. $event_id . '&Itemid=' . $item_id, false));
         
 
         return;
@@ -217,6 +219,13 @@ class ParticipantController extends FormController
 
         // Set the age data for the table
         $data['age'] = $data['age_dist'] ?: $data['age'];
+
+        // There is only one field for the grade in the table, keep the second one in the notes
+        if ($data['grade'] && $data['kupgradesachieve'])
+        {
+            $data['notes'] = trim(Text::_('COM_TKDCLUB_PARTICIPANT_PROMOTION_GRADE_ACHIEVE') . ': '
+                . $data['kupgradesachieve'] . "\n" . $data['notes']);
+        }
 
         // Set the grade-data for the table
         $data['grade'] = $data['grade'] ?: $data['grade_dist'] ?: $data['kupgradesachieve'];
