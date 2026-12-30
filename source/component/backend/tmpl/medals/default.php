@@ -158,7 +158,7 @@ $bronce = isset($this->medaldata['placings']['3']) ? $this->medaldata['placings'
                 <?php endif; ?>
                 <?php echo $this->pagination->getListFooter(); ?>
                 <div>
-                    <input type="hidden" name="task" value="" />
+                    <input type="hidden" id="task" name="task" value="" />
                     <input type="hidden" name="boxchecked" value="0" />
                     <?php echo HtmlHelper::_('form.token'); ?>
                 </div>

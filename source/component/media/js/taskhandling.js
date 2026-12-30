@@ -9,6 +9,7 @@ Joomla.submitbutton = task => {
 	if (
 				task === 'export.members' || 
 				task === 'export.trainings' ||
+				task === 'export.medals' ||
 				task === 'export.promotions' ||
 				task === 'export.candidates' ||
 				task === 'export.participants' ||
