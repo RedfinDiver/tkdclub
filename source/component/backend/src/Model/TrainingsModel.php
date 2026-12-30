@@ -318,10 +318,14 @@ class TrainingsModel extends ListModel
                 'types' => array()
             );
 
+            // The own salary of the member goes first, without it the default from the configuration is used
+            $training_salary = (float) ($container->trainer_salary ?? $this->training_salary);
+            $assist_salary   = (float) ($container->assistent_salary ?? $this->assist_salary);
+
             // Get trainingsdata for every year from database and analyse it
             foreach ($this->training_years as $year) {
                 $trainings_in_year = $this->get_trainings_from_db($trainer_id, $year);
-                $trainer->$year = $this->analyse_trainerdata($trainings_in_year, $trainer_id, $this->training_salary, $this->assist_salary, $this->distance_rate);
+                $trainer->$year = $this->analyse_trainerdata($trainings_in_year, $trainer_id, $training_salary, $assist_salary, (float) $this->distance_rate);
                 $trainer->sums = $this->sum_up_trainerdata($trainer->$year, $sum_data);
             }
 

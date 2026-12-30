@@ -87,6 +87,10 @@ class MembersTable extends Table
 		empty($this->lastpromotion) ? $this->lastpromotion = null : null;
 		empty($this->leave) ? $this->leave = null : null;
 		empty($this->created) ? $this->created = null : null;
+
+		// An empty salary means the default from the configuration, 0 is a valid value
+		$this->trainer_salary === '' ? $this->trainer_salary = null : null;
+		$this->assistent_salary === '' ? $this->assistent_salary = null : null;
         
         return parent::store($updateNulls);
     }

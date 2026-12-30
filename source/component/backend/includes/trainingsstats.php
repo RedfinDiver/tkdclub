@@ -53,7 +53,7 @@ if ($filter_trainer)
     // Text is used later in the script
     if ($salaryparams == true)
     {
-        $sum_text_trainer = Text::_('COM_TKDCLUB_TRAINING_NOT_PAID_TRAININGS_TRAINER').$trainer_data->trainer_name.': '. $sum . ' ' . $currency . '</br>';
+        $sum_text_trainer = Text::_('COM_TKDCLUB_TRAINING_NOT_PAID_TRAININGS_TRAINER').$trainer_data->trainer_name.': '. \number_format($sum, 2, ',', ' ') . ' ' . $currency . '</br>';
     }
     else
     {

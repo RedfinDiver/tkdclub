@@ -82,6 +82,15 @@ class MemberModel extends AdminModel
         {
             return false;
         }
+
+        // Show the default salaries from the configuration, they are used as long as the fields are empty
+        $params = ComponentHelper::getParams('com_tkdclub');
+
+        foreach (array('trainer_salary' => 'training_salary', 'assistent_salary' => 'assistent_salary') as $field => $param)
+        {
+            $default = number_format((float) $params->get($param, 0), 2, ',', '');
+            $form->setFieldAttribute($field, 'hint', Text::sprintf('COM_TKDCLUB_MEMBER_SALARY_DEFAULT', $default, $params->get('currency', '€')));
+        }
         
         return $form;
     }
@@ -612,6 +621,23 @@ class MemberModel extends AdminModel
         // Validation failed: pass on false, otherwise the data would be saved anyway
         if ($validData === false) {
             return false;
+        }
+
+        // Salaries are optional, comma and point are allowed as decimal separator
+        foreach (array('trainer_salary', 'assistent_salary') as $field)
+        {
+            if (!isset($validData[$field])) {
+                continue;
+            }
+
+            $validData[$field] = str_replace(',', '.', trim($validData[$field]));
+
+            if ($validData[$field] !== '' && !preg_match('/^\d{1,6}(\.\d{1,2})?$/D', $validData[$field]))
+            {
+                $this->setError(Text::sprintf('COM_TKDCLUB_MEMBER_SALARY_INVALID', Text::_($form->getFieldAttribute($field, 'label'))));
+
+                return false;
+            }
         }
 
         // check for no data for functions and licenses fields

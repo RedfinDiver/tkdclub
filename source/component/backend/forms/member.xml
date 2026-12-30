@@ -184,6 +184,22 @@
             
         </field>
 
+        <field
+            name="trainer_salary" type="text"
+            showon="functions:trainer"
+            label="COM_TKDCLUB_MEMBER_TRAINER_SALARY"
+            description="COM_TKDCLUB_MEMBER_TRAINER_SALARY_DESC"
+            inputmode="decimal"
+            size="10" />
+
+        <field
+            name="assistent_salary" type="text"
+            showon="functions:trainer"
+            label="COM_TKDCLUB_MEMBER_ASSIST_SALARY"
+            description="COM_TKDCLUB_MEMBER_ASSIST_SALARY_DESC"
+            inputmode="decimal"
+            size="10" />
+
         <field 
             name="leave" type="calendar"
             class="inputbox"

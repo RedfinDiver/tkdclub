@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS `#__tkdclub_members` (
   `licenses` text COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT (''),
   `notes_taekwondo` text COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT (''),
   `functions` text COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT (''),
+  `trainer_salary` decimal(8,2) DEFAULT NULL,
+  `assistent_salary` decimal(8,2) DEFAULT NULL,
   `entry` date NOT NULL DEFAULT '0000-00-00',
   `leave` date DEFAULT '0000-00-00',
   `member_state` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',

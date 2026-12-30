@@ -268,22 +268,22 @@ class TkdclubHelper
             $db = Factory::getDBO();
 
             $q1 = $db->getQuery(true)
-                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex'))->from($db->quoteName('#__tkdclub_members', 'a'))
+                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex', 'a.trainer_salary', 'a.assistent_salary'))->from($db->quoteName('#__tkdclub_members', 'a'))
                 ->join('LEFT', $db->quoteName('#__tkdclub_trainings', 'b') . ' ON(' . $db->quoteName('a.id') . ' = ' . $db->quoteName('b.trainer') . ')')
                 ->where('trainer>0');
 
             $q2 = $db->getQuery(true)
-                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex'))->from($db->quoteName('#__tkdclub_members', 'a'))
+                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex', 'a.trainer_salary', 'a.assistent_salary'))->from($db->quoteName('#__tkdclub_members', 'a'))
                 ->join('LEFT', $db->quoteName('#__tkdclub_trainings', 'b') . ' ON(' . $db->quoteName('a.id') . ' = ' . $db->quoteName('b.assist1') . ')')
                 ->where('assist1>0');
 
             $q3 = $db->getQuery(true)
-                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex'))->from($db->quoteName('#__tkdclub_members', 'a'))
+                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex', 'a.trainer_salary', 'a.assistent_salary'))->from($db->quoteName('#__tkdclub_members', 'a'))
                 ->join('LEFT', $db->quoteName('#__tkdclub_trainings', 'b') . ' ON(' . $db->quoteName('a.id') . ' = ' . $db->quoteName('b.assist2') . ')')
                 ->where('assist2>0');
 
             $q4 = $db->getQuery(true)
-                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex'))->from($db->quoteName('#__tkdclub_members', 'a'))
+                ->select(array('a.id', 'a.firstname', 'a.lastname', 'a.sex', 'a.trainer_salary', 'a.assistent_salary'))->from($db->quoteName('#__tkdclub_members', 'a'))
                 ->join('LEFT', $db->quoteName('#__tkdclub_trainings', 'b') . ' ON(' . $db->quoteName('a.id') . ' = ' . $db->quoteName('b.assist3') . ')')
                 ->where('assist3>0');
 
