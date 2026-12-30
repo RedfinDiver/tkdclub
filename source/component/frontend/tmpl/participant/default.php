@@ -27,9 +27,7 @@ $item_params = $active->getParams();
 
 $places_free = $this->event['max'] - $this->event['subscribed'];
 $subscribed = $this->event['subscribed'] ? $subscribed = $this->event['subscribed'] : $subscribed = 0;
-$deadline = new DateTime($this->event['deadline']);
-$now = new DateTime();
-$stop_sub = $now->diff($deadline)->invert;
+$blocked = $this->getModel()->getBlockMessage($this->event, $item_params);
 ?>
 
 <div class="tkdclub_subscribe">
@@ -38,10 +36,8 @@ $stop_sub = $now->diff($deadline)->invert;
         . Text::_('COM_TKDCLUB_EVENT_ON') . HTMLHelper::_('date', $this->event['date'], Text::_('DATE_FORMAT_LC4')); ?>
     </h2>
     <!-- blocking form if it is set in parameters -->   
-    <?php if ($item_params->get('block_form_places') && $places_free <= 0) : ?>
-        <h4><?php echo Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_PLACES'); ?></h4>
-    <?php elseif ($item_params->get('block_form_deadline') && $stop_sub == 1) : ?>
-        <h4><?php echo Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_DEADLINE'); ?></h4>
+    <?php if ($blocked) : ?>
+        <h4><?php echo $blocked; ?></h4>
     <?php else : ?>
         <div>
             <?php if ($item_params->get('show_places')): ?>

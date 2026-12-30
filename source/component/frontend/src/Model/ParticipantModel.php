@@ -226,6 +226,40 @@ class ParticipantModel extends FormModel
     }
 
     /**
+     * Checks if the subscription is blocked by the settings of the menu item
+     *
+     * Used for displaying the form and again for saving, because the last place can be
+     * taken while the form is open
+     *
+     * @param   array   $event   Data of the event from getEvent()
+     * @param   object  $params  Parameters of the menu item
+     * @param   int     $count   Number of participants to subscribe
+     *
+     * @return  string  The message for the user, empty if the subscription is possible
+     */
+    public function getBlockMessage($event, $params, $count = 1)
+    {
+        $places_free = $event['max'] - $event['subscribed'];
+
+        if ($params->get('block_form_places') && $places_free <= 0)
+        {
+            return Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_PLACES');
+        }
+
+        if ($params->get('block_form_deadline') && new \DateTime() > new \DateTime($event['deadline']))
+        {
+            return Text::_('COM_TKDCLUB_EVENT_SUBSCRIPTION_UNPOSSIBLE_DEADLINE');
+        }
+
+        if ($params->get('block_form_places') && $count > $places_free)
+        {
+            return Text::sprintf('COM_TKDCLUB_EVENT_SUBSCRIPTION_TOO_MANY', $places_free);
+        }
+
+        return '';
+    }
+
+    /**
      * Method to get number of subscribed participants for an event
      * 
      * @param   integer  $event_id  The id of the event.

@@ -92,6 +92,24 @@ class ParticipantController extends FormController
             return false;
         }
 
+        // The event can be full or closed since the form was opened
+        $count = empty($validData['group']) ? 1 : (int) $validData['registered'];
+        $blocked = $model->getBlockMessage($event, $params, $count);
+
+        if ($blocked)
+        {
+            $app->enqueueMessage(Text::_('COM_TKDCLUB_SUBSCRIBE_NOT_SAVED') . ' ' . $blocked, 'error');
+
+            // save form data in session
+            $app->setUserState('com_tkdclub.participant.data', $data);
+
+            // The group shows the fields for multiple subscriptions again
+            $group = empty($validData['group']) ? '' : '&group=1';
+            $this->setRedirect(Route::_('index.php?option=com_tkdclub&view=participant&event_id=' . $event_id . $group . '&Itemid=' . $item_id, false));
+
+            return false;
+        }
+
         // Preprocess the data
         $data = $this->preprocessData($validData);
 
