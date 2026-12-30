@@ -156,4 +156,20 @@
         <sha512>d2e3bde38b17f64cf7d8509a4e8c6be016cb467afc179b72e593bf93f7b3523f9ce9c62694931ed1bcbeb182eea772ae6ead59ea33f93d9a5218720eca3d023d</sha512>
         <targetplatform name="joomla" version="[56].[0123456789]"/>
     </update>
+    <update>
+        <name>TKD Club Package</name>
+        <description>Taekwondo Club Extension</description>
+        <element>pkg_tkdclub</element>
+        <type>package</type>
+        <client>0</client>
+        <client_id>0</client_id>
+        <version>6.0.3</version>
+        <infourl title="TKD Club 6.0.3 released">https://github.com/RedfinDiver/tkdclub/releases/tag/v6.0.3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/RedfinDiver/tkdclub/releases/download/v6.0.3/pkg_tkdclub_v603.zip</downloadurl>
+        </downloads>
+        <maintainer>RedfinDiver</maintainer>
+        <sha512>99d525205f40cfefc7cc6c376e0cfe252982cc32d23f8ba708a977675c386b0eeb7e803dd8d78e62a3f2a56a5721d5721a79aa47758957863b6e9ee30e309a02</sha512>
+        <targetplatform name="joomla" version="[56].[0123456789]"/>
+    </update>
 </updates>
