@@ -113,6 +113,54 @@ class MemberModel extends AdminModel
     }
 
     /**
+     * Get the members which are still part of trainings, promotions or medals
+     *
+     * Without the member these records would point to nobody
+     *
+     * @param   array  $pks  Ids of the members
+     *
+     * @return  array  Names of the members with the number of their records
+     */
+    private function getUsedMembers($pks)
+    {
+        $db = Factory::getDbo();
+        $tables = array(
+            'COM_TKDCLUB_MEMBER_USED_TRAININGS'  => array('#__tkdclub_trainings', array('trainer', 'assist1', 'assist2', 'assist3')),
+            'COM_TKDCLUB_MEMBER_USED_CANDIDATES' => array('#__tkdclub_candidates', array('id_candidate')),
+            'COM_TKDCLUB_MEMBER_USED_MEDALS'     => array('#__tkdclub_medals', array('winner_1', 'winner_2', 'winner_3')),
+        );
+        $used = array();
+
+        foreach ($pks as $pk)
+        {
+            $counts = array();
+
+            foreach ($tables as $text => list($table, $fields))
+            {
+                $query = $db->getQuery(true)
+                    ->select('COUNT(*)')
+                    ->from($db->quoteName($table))
+                    ->where((int) $pk . ' IN (' . implode(', ', $db->quoteName($fields)) . ')');
+
+                if ($count = (int) $db->setQuery($query)->loadResult())
+                {
+                    $counts[] = Text::sprintf($text, $count);
+                }
+            }
+
+            $member = $this->getTable();
+
+            if ($counts && $member->load((int) $pk))
+            {
+                $used[] = htmlspecialchars($member->firstname . ' ' . $member->lastname, ENT_QUOTES, 'UTF-8')
+                    . ' (' . implode(', ', $counts) . ')';
+            }
+        }
+
+        return $used;
+    }
+
+    /**
      * Method to delete one or more members together with their attached files
      *
      * @param   array    $pks  An array of record primary keys.
@@ -121,6 +169,15 @@ class MemberModel extends AdminModel
      */
     public function delete(&$pks)
     {
+        $used = $this->getUsedMembers((array) $pks);
+
+        if ($used)
+        {
+            $this->setError(Text::sprintf('COM_TKDCLUB_MEMBER_DELETE_IS_USED', implode('<br>', $used)));
+
+            return false;
+        }
+
         // The paths are only known as long as the members exist
         $files = array();
 
