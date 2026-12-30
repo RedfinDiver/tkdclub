@@ -108,11 +108,6 @@
     display: none !important;
 }
 
-.tkdclub-statistics {
-    padding-left: 20px;
-    padding-bottom: 5px;
-}
-
 .tkd-club-chart {
     width : 33%;
     height: 200px;
@@ -135,6 +130,26 @@ div.tkdclub-loader {
 @keyframes tkdclub-spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+div.stats-row {
+  margin-bottom: 30px;
+}
+
+.stats-chart {
+  height: 400px;
+  overflow: hidden;
+}
+
+.stats-text {
+  font-size: 1.1rem;
+  padding: 5px 0 5px 20px;
+}
+
+/* The wide table scrolls on its own and doesn't widen the whole page */
+#trainings-table {
+  contain: inline-size;
+  overflow-x: auto;
 }
 
 div.stats-member-row2 {

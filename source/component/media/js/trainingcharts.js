@@ -20,17 +20,16 @@ Tkdclub.drawTrainingsDistChart = function () {
     }
     var data = new google.visualization.arrayToDataTable(preparedData, true);
 
+    var colors = Tkdclub.getChartColors();
     var options = {
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAINTYPES_DIST'),
-        titleTextStyle: { fontSize: 10, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
         "colors": Tkdclub.colorsTypes,
-        slices: { 2: { offset: 0.1 } },
-        legend: { position: 'right', alignment: 'center' },
-        chartArea: {
-            width: '75%',
-            left: 10
-        },
-        width: 500,
+        sliceVisibilityThreshold: 0,
+        legend: { textStyle: { fontSize: 14, color: colors.text } },
+        pieSliceBorderColor: 'transparent',
+        chartArea: { width: '90%', height: '80%' }
     };
 
     var chart = new google.visualization.PieChart(document.getElementById("chart_trainingstypes"));
@@ -44,17 +43,23 @@ Tkdclub.drawTrainingYearsChart = function () {
 
     var data = new google.visualization.arrayToDataTable(Tkdclub.trainingsdata.TrainingYearsChart, false);
 
+    var colors = Tkdclub.getChartColors();
     var options = {
-        isStacked: true,
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_YEAR'),
-        titleTextStyle: { fontSize: 10, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
+        isStacked: true,
         "colors": Tkdclub.colorsTypes,
-        legend: { position: 'right', alignment: 'center' },
-        chartArea: {
-            width: '69%',
-            left: 10
-        },
-        width: 500,
+        legend: { position: 'top', maxLines: 3, textStyle: { fontSize: 14, color: colors.text } },
+        chartArea: { left: 50, right: 20, top: 100, bottom: 40 },
+        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
+        vAxis: {
+            minValue: 0,
+            textStyle: { fontSize: 14, color: colors.text },
+            baselineColor: colors.text,
+            gridlines: { color: colors.line },
+            minorGridlines: { color: colors.minorLine }
+        }
     };
 
     var chart = new google.visualization.ColumnChart(document.getElementById("chart_trainingyears"));
@@ -68,21 +73,70 @@ Tkdclub.drawParticipantsChart = function () {
 
     var data = new google.visualization.arrayToDataTable(Tkdclub.trainingsdata.ParticipantsYearChart, false);
 
+    var colors = Tkdclub.getChartColors();
     var options = {
-        isStacked: false,
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_AVERAGE_PARTICIPANTS'),
-        titleTextStyle: { fontSize: 10, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
         "colors": Tkdclub.colorsTypes,
-        legend: { position: 'right', alignment: 'center' },
-        chartArea: {
-            width: '69%',
-            left: 10
-        },
-        width: 500,
+        legend: { position: 'top', maxLines: 3, textStyle: { fontSize: 14, color: colors.text } },
+        chartArea: { left: 50, right: 20, top: 100, bottom: 40 },
+        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
+        vAxis: {
+            minValue: 0,
+            textStyle: { fontSize: 14, color: colors.text },
+            baselineColor: colors.text,
+            gridlines: { color: colors.line },
+            minorGridlines: { color: colors.minorLine }
+        }
     };
 
     var chart = new google.visualization.LineChart(document.getElementById("chart_participants"));
     chart.draw(data, options);
+}
+
+/**
+ * TRAININGS PER TRAINER chart, counts the trainings as trainer and as assistent
+ */
+Tkdclub.drawTrainersChart = function () {
+    var data = new google.visualization.DataTable();
+    data.addColumn('string', '');
+    data.addColumn('number', Joomla.JText._('COM_TKDCLUB_SIDEBAR_TRAININGS'));
+
+    for (var trainer of Tkdclub.trainerdata) {
+        data.addRow([trainer.trainer_name, trainer.sums.trainings]);
+    }
+
+    var colors = Tkdclub.getChartColors();
+    var options = {
+        backgroundColor: 'transparent',
+        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_TRAINER'),
+        titleTextStyle: { fontSize: 16, color: colors.text },
+        "colors": ["#3366CC"],
+        legend: { position: 'none' },
+        chartArea: { left: 70, right: 20, top: 50, bottom: 140 },
+        hAxis: { slantedText: true, slantedTextAngle: 45, textStyle: { fontSize: 14, color: colors.text } },
+        vAxis: {
+            minValue: 0,
+            textStyle: { fontSize: 14, color: colors.text },
+            baselineColor: colors.text,
+            gridlines: { color: colors.line },
+            minorGridlines: { color: colors.minorLine }
+        }
+    };
+
+    var chart = new google.visualization.ColumnChart(document.getElementById("chart_trainers"));
+    chart.draw(data, options);
+}
+
+/**
+ * Draws all training charts, they always fill the width of their container
+ */
+Tkdclub.drawTrainingcharts = function () {
+    Tkdclub.drawTrainingsDistChart();
+    Tkdclub.drawTrainingYearsChart();
+    Tkdclub.drawParticipantsChart();
+    Tkdclub.drawTrainersChart();
 }
 
 /**
@@ -97,6 +151,14 @@ Tkdclub.writeTrainings = function () {
     for (var i = 0; i < l; i++) {
         unpaid += trainerdata[i]['sums']['unpaid'];
         unpaid_sum += trainerdata[i]['sums']['unpaid_sum'];
+    }
+
+    // One line with the number of trainings for every type
+    for (var type in Tkdclub.trainingsdata.sums.types) {
+        var line = document.createElement('div');
+        line.className = 'stats-text';
+        line.textContent = type + ': ' + Tkdclub.trainingsdata.sums.types[type];
+        document.getElementById('tkdclub-trainingtypes').appendChild(line);
     }
 
     document.getElementById('tkdclub-unpaidtrainings').textContent += ' ' + unpaid;

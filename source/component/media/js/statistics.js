@@ -24,6 +24,51 @@ Tkdclub.getData = function (controller, task, varname = controller) {
         Object.defineProperty(Tkdclub, varname, { value: data });
     }
 }
+
+/**
+ * Returns the colors for texts and lines, matching the light or dark mode of the template
+ */
+Tkdclub.getChartColors = function () {
+    // A bright text color means that the background is dark
+    var rgb = getComputedStyle(document.body).color.match(/[\d.]+/g).map(Number);
+    var dark = (rgb[0] + rgb[1] + rgb[2]) / 3 > 127;
+
+    return dark ? { text: '#dee2e6', line: '#5c636a', minorLine: '#343a40' }
+                : { text: '#333333', line: '#cccccc', minorLine: '#ebebeb' };
+}
+
+/**
+ * Draws the charts of a container as soon as it is visible, charts can't be drawn properly in a hidden tab.
+ *
+ * They are drawn again when the available width changes, e.g. by resizing the window, toggling the sidebar
+ * or coming back from another tab, and when the template switches between light and dark mode.
+ */
+Tkdclub.observeCharts = function (id, draw) {
+    var container = document.getElementById(id);
+    var width = container.offsetWidth;
+    var timer;
+
+    if (width > 0) {
+        draw();
+    }
+
+    new ResizeObserver(function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            // The width is 0 as long as the tab is hidden
+            if (container.offsetWidth > 0 && container.offsetWidth !== width) {
+                width = container.offsetWidth;
+                draw();
+            }
+        }, 150);
+    }).observe(container);
+
+    new MutationObserver(function () {
+        // Charts in a hidden tab are drawn when the tab is shown again
+        container.offsetWidth > 0 ? draw() : width = 0;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'data-color-scheme'] });
+}
+
 /**
  * Displays the Membercharts
  */
@@ -33,9 +78,9 @@ Tkdclub.displayMembercharts = function () {
     var loader = document.querySelector('#memberdata-loader');
 
     if (Tkdclub.memberdata) {
-        google.charts.setOnLoadCallback(Tkdclub.drawStateChart());
-        google.charts.setOnLoadCallback(Tkdclub.drawGenderChart());
-        google.charts.setOnLoadCallback(Tkdclub.drawAgeChart());
+        google.charts.setOnLoadCallback(function () {
+            Tkdclub.observeCharts('memberdata', Tkdclub.drawMembercharts);
+        });
         Tkdclub.writeMembers();
     } else {
         while (memberdiv.firstChild) {
@@ -57,9 +102,9 @@ Tkdclub.displayTrainingscharts = function () {
     var loader = document.querySelector('#trainingsdata-loader');
 
     if (Tkdclub.trainingsdata) {
-        google.charts.setOnLoadCallback(Tkdclub.drawTrainingsDistChart());
-        google.charts.setOnLoadCallback(Tkdclub.drawTrainingYearsChart());
-        google.charts.setOnLoadCallback(Tkdclub.drawParticipantsChart());
+        google.charts.setOnLoadCallback(function () {
+            Tkdclub.observeCharts('trainingsdata', Tkdclub.drawTrainingcharts);
+        });
         Tkdclub.writeTrainings();
     } else {
         while (trainingsdiv.firstChild) {

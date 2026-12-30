@@ -16,11 +16,16 @@ Tkdclub.drawStateChart = function () {
         true
     );
 
+    var colors = Tkdclub.getChartColors();
     var options = {
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_STATE_ALL_MEMBERS_IN_DB'),
-        titleTextStyle: { fontSize: 12, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
         "colors": ["#3366CC", "#ec8f6e", "#F9A541"],
         slices: { 1: { offset: 0.15 } },
+        legend: { textStyle: { fontSize: 14, color: colors.text } },
+        pieSliceBorderColor: 'transparent',
+        chartArea: { width: '90%', height: '80%' },
 
     };
 
@@ -39,10 +44,15 @@ Tkdclub.drawGenderChart = function () {
         , true
     );
 
+    var colors = Tkdclub.getChartColors();
     var options = {
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_GENDER_DIST'),
-        titleTextStyle: { fontSize: 12, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
         "colors": ["#ec8f6e", "#3366CC"],
+        legend: { textStyle: { fontSize: 14, color: colors.text } },
+        pieSliceBorderColor: 'transparent',
+        chartArea: { width: '90%', height: '80%' },
 
     };
 
@@ -63,17 +73,36 @@ Tkdclub.drawAgeChart = function () {
     }
     var data = new google.visualization.arrayToDataTable(preparedData, true);
 
+    var colors = Tkdclub.getChartColors();
     var options = {
+        backgroundColor: 'transparent',
         title: Joomla.JText._('COM_TKDCLUB_STATISTIC_AGE_DIST'),
-        titleTextStyle: { fontSize: 12, color: '#333' },
+        titleTextStyle: { fontSize: 16, color: colors.text },
 
         legend: {
             position: 'none'
+        },
+        chartArea: { left: 50, right: 20, top: 50, bottom: 40 },
+        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
+        vAxis: {
+            textStyle: { fontSize: 14, color: colors.text },
+            baselineColor: colors.text,
+            gridlines: { color: colors.line },
+            minorGridlines: { color: colors.minorLine }
         }
     };
 
     var chart = new google.visualization.ColumnChart(document.getElementById("chart_agedist"));
     chart.draw(data, options);
+}
+
+/**
+ * Draws all member charts, they always fill the width of their container
+ */
+Tkdclub.drawMembercharts = function () {
+    Tkdclub.drawStateChart();
+    Tkdclub.drawGenderChart();
+    Tkdclub.drawAgeChart();
 }
 
 /**
