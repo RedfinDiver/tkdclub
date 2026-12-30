@@ -27,14 +27,7 @@ Text::script('COM_TKDCLUB_STATISTIC_TRAINTYPES_DIST');
 Text::script('COM_TKDCLUB_STATISTIC_TRAININGS_PER_YEAR');
 Text::script('COM_TKDCLUB_STATISTIC_AVERAGE_PARTICIPANTS');
 Text::script('COM_TKDCLUB_STATISTIC_TRAININGS_PER_TRAINER');
-Text::script('COM_TKDCLUB_STATISTIC_AS_TRAINER_MALE');
-Text::script('COM_TKDCLUB_STATISTIC_AS_TRAINER_FEMALE');
-Text::script('COM_TKDCLUB_STATISTIC_AS_ASSISTENT_MALE');
-Text::script('COM_TKDCLUB_STATISTIC_AS_ASSISTENT_FEMALE');
 Text::script('COM_TKDCLUB_SIDEBAR_TRAININGS');
-Text::script('COM_TKDCLUB_TRAINING_NOT_PAID');
-Text::script('COM_TKDCLUB_SUM');
-Text::script('COM_TKDCLUB_TRAINING_PAY');
 Text::script('JGLOBAL_NO_MATCHING_RESULTS');
 
 /**
@@ -45,10 +38,6 @@ class HtmlView extends BaseHtmlView
     public function display($tpl = null)
     {
         $this->addToolbar();
-
-        // The button is created by trainingcharts.js, paying needs this permission, see TrainingsController
-        $canDo = ContentHelper::getActions('com_tkdclub');
-        $this->getDocument()->addScriptOptions('com_tkdclub.canPay', (bool) $canDo->get('core.edit'));
 
         parent::display($tpl);
     }

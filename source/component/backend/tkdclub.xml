@@ -121,6 +121,13 @@
                 >
                 COM_TKDCLUB_SUBMENU_STATISTICS
             </menu>
+            <menu
+                link="option=com_tkdclub&amp;view=billing"
+                view="billing"
+                img="class:tkdclub-logo"
+                >
+                COM_TKDCLUB_SUBMENU_BILLING
+            </menu>
         </submenu>
         
         <files folder="backend">

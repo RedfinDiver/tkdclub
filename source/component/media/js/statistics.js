@@ -118,13 +118,6 @@ Tkdclub.displayTrainingscharts = function () {
 }
 
 /**
- * Displays the trainer-table
- */
-Tkdclub.displayTrainertable = function () {
-    Tkdclub.writeTrainerTable();
-}
-
-/**
  * Writes data to DOM
  */
 window.onload = function () {
@@ -135,7 +128,6 @@ window.onload = function () {
 
     Tkdclub.displayMembercharts();
     Tkdclub.displayTrainingscharts();
-    Tkdclub.displayTrainertable();
 }
 
 

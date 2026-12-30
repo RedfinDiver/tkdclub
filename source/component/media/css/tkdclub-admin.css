@@ -147,13 +147,10 @@ div.stats-row {
 }
 
 /* The wide table scrolls on its own and doesn't widen the whole page */
-#trainings-table {
+#billing-table {
   contain: inline-size;
   overflow-x: auto;
-}
-
-div.stats-member-row2 {
-  margin-top: 10px;
+  position: relative;
 }
 
 .tkdclub-icon-orange {

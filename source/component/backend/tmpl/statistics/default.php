@@ -120,9 +120,6 @@ $wa->useScript('com_tkdclub.gstatic')
                     </div>
                 </div>
             </div>
-            <div class="row stats-member-row2">
-                <div class="col-lg-12" id="trainings-table"></div>
-            </div>
         </div>
     <?php echo HTMLHelper::_('uitab.endTab'); ?>
 <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
