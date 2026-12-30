@@ -513,7 +513,7 @@ class Tkdclubmember extends CMSPlugin
 		$functions = array(
 			'president'     => Text::_('PLG_USER_TKDCLUBMEMBER_PRESIDENT'),
 			'vpresident'	=> Text::_('PLG_USER_TKDCLUBMEMBER_VPRESIDENT'),
-			'treasurer' 	=> Text::_('PLG_USER_TKDCLUBMEMBER_TRAESURER'),
+			'treasurer' 	=> Text::_('PLG_USER_TKDCLUBMEMBER_TREASURER'),
 			'secretary'		=> Text::_('PLG_USER_TKDCLUBMEMBER_SECRETARY'),
 			'trainer'		=> Text::_('PLG_USER_TKDCLUBMEMBER_TRAINER')
 		);
