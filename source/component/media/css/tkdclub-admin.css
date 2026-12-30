@@ -267,3 +267,11 @@ div.stats-member-row2 {
     content: "\e900";
   }
   
+
+/**
+ * Title of the popovers, hardly readable in dark mode otherwise
+ */
+
+.popover-header {
+    color: var(--body-color);
+}
