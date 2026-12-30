@@ -12,6 +12,7 @@ namespace Redfindiver\Component\Tkdclub\Administrator\View\Email;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 
@@ -45,9 +46,18 @@ class HtmlView extends BaseHtmlView
         $clubname = ComponentHelper::getParams('com_tkdclub')->get('club_name', Text::_('COM_TKDCLUB'));
         ToolBarHelper::title($clubname . Text::_('COM_TKDCLUB_EMAIL_ADMIN_VIEW'), 'tkdclub tkdclub-logo-v-sw');
 
-        ToolBarHelper::custom('email.send', 'envelope.png', 'send_f2.png', 'COM_TKDCLUB_EMAIL_TOOLBAR_SEND', false);
-        ToolBarHelper::divider();
-        ToolBarHelper::preferences('com_tkdclub');
+        $canDo = ContentHelper::getActions('com_tkdclub');
+
+        if ($canDo->get('core.edit'))
+        {
+            ToolBarHelper::custom('email.send', 'envelope.png', 'send_f2.png', 'COM_TKDCLUB_EMAIL_TOOLBAR_SEND', false);
+            ToolBarHelper::divider();
+        }
+
+        if ($canDo->get('core.admin'))
+        {
+            ToolBarHelper::preferences('com_tkdclub');
+        }
 
         $help_url  = 'https://tkdclub.readthedocs.io/{langcode}/latest/email.html';
         ToolBarHelper::help('', false, $help_url);
