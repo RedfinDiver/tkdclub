@@ -88,7 +88,7 @@ class CandidateModel extends AdminModel
      */
     public function getItem($pk = null)
     {
-        $item = parent::getItem($pk = null);
+        $item = parent::getItem($pk);
 
         if ($item === false)
         {

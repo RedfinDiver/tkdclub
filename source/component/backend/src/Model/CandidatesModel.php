@@ -33,7 +33,7 @@ class CandidatesModel extends ListModel
     {     
         $config['filter_fields'] = 
             array('date', 'c.date',
-                  'promotion', 'a.promotion_id',
+                  'promotion', 'a.id_promotion',
                   'candidate', 'a.id_candidate',
                   'type', 'c.type',
                   'state', 'a.test_state');

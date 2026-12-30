@@ -33,7 +33,7 @@ $wa->useScript('keepalive')
     </div>
     <div>
         <?php echo HtmlHelper::_('uitab.startTabSet', 'myTab', array('active' => 'exampart_data')); ?>
-        <?php echo HtmlHelper::_('uitab.addTab', 'myTab', 'promotions', empty($this->item->promotion_id) ? Text::_('COM_TKDCLUB_CANDIDATE_ADD_TAB', true) : Text::sprintf('COM_TKDCLUB_CANDIDATE_EDIT_TAB', $this->item->promotion_id, true)); ?>
+        <?php echo HtmlHelper::_('uitab.addTab', 'myTab', 'promotions', empty($this->item->id) ? Text::_('COM_TKDCLUB_CANDIDATE_ADD_TAB', true) : Text::_('COM_TKDCLUB_CANDIDATE_EDIT_TAB', true)); ?>
         <div class="row">
                     <div class="col-lg-6">
                         <fieldset id="fieldset-promotion-data" class="options-form">
@@ -54,7 +54,7 @@ $wa->useScript('keepalive')
                 </div>
         <?php echo HtmlHelper::_('uitab.endTab'); ?>
         <?php echo HtmlHelper::_('uitab.addTab', 'myTab', 'item_data', Text::_('COM_TKDCLUB_ITEM_DATA', true)); ?>
-            <?php if (empty($this->item->promotion_id)) : ?>
+            <?php if (empty($this->item->id)) : ?>
                 <div class="alert alert-info">
                     <span class="icon-info-circle" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('INFO'); ?></span>
                     <?php echo Text::_('COM_TKDCLUB_NO_ITEM_DATA'); ?>
