@@ -8,92 +8,51 @@
  * MEMBERSTATE chart
  */
 Tkdclub.drawStateChart = function () {
-    var data = new google.visualization.arrayToDataTable([
-        [Joomla.JText._('COM_TKDCLUB_MEMBER_STATE_ACTIVE'), Tkdclub.memberdata.active],
-        [Joomla.JText._('COM_TKDCLUB_MEMBER_STATE_INACTIVE'), Tkdclub.memberdata.inactive],
-        [Joomla.JText._('COM_TKDCLUB_MEMBER_STATE_SUPPORTER'), Tkdclub.memberdata.support]
-    ],
-        true
-    );
+    var members = Tkdclub.memberdata;
 
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_STATE_ALL_MEMBERS_IN_DB'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        "colors": ["#3366CC", "#ec8f6e", "#F9A541"],
-        slices: { 1: { offset: 0.15 } },
-        legend: { textStyle: { fontSize: 14, color: colors.text } },
-        pieSliceBorderColor: 'transparent',
-        chartArea: { width: '90%', height: '80%' },
-
-    };
-
-    var chart = new google.visualization.PieChart(document.getElementById("chart_state"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_state', 'pie', Joomla.Text._('COM_TKDCLUB_STATISTIC_STATE_ALL_MEMBERS_IN_DB'), {
+        labels: [
+            Joomla.Text._('COM_TKDCLUB_MEMBER_STATE_ACTIVE'),
+            Joomla.Text._('COM_TKDCLUB_MEMBER_STATE_INACTIVE'),
+            Joomla.Text._('COM_TKDCLUB_MEMBER_STATE_SUPPORTER')
+        ],
+        datasets: [{
+            data: [members.active, members.inactive, members.support],
+            backgroundColor: ['#3366CC', '#ec8f6e', '#F9A541'],
+            offset: [0, 40, 0]
+        }]
+    });
 }
 
 /**
  * GENDER DISTRIBUTION chart
  */
 Tkdclub.drawGenderChart = function () {
-    var data = new google.visualization.arrayToDataTable([
-        [Joomla.JText._('COM_TKDCLUB_MEMBER_SEX_FEMALE'), Tkdclub.memberdata.genderdist.female],
-        [Joomla.JText._('COM_TKDCLUB_MEMBER_SEX_MALE'), Tkdclub.memberdata.genderdist.male]
-    ]
-        , true
-    );
+    var genders = Tkdclub.memberdata.genderdist;
 
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_GENDER_DIST'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        "colors": ["#ec8f6e", "#3366CC"],
-        legend: { textStyle: { fontSize: 14, color: colors.text } },
-        pieSliceBorderColor: 'transparent',
-        chartArea: { width: '90%', height: '80%' },
-
-    };
-
-    var chart = new google.visualization.PieChart(document.getElementById("chart_genderdist"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_genderdist', 'pie', Joomla.Text._('COM_TKDCLUB_STATISTIC_GENDER_DIST'), {
+        labels: [Joomla.Text._('COM_TKDCLUB_MEMBER_SEX_FEMALE'), Joomla.Text._('COM_TKDCLUB_MEMBER_SEX_MALE')],
+        datasets: [{ data: [genders.female, genders.male], backgroundColor: ['#ec8f6e', '#3366CC'] }]
+    });
 }
 
 /**
  * AGE DISTRIBUTION chart
  */
 Tkdclub.drawAgeChart = function () {
-    var preparedData = [];
+    var ages = Tkdclub.memberdata.agedist;
 
-    for (var cat in Tkdclub.memberdata.agedist) {
-        if (Tkdclub.memberdata.agedist[cat] > 0) {
-            preparedData.push([cat, Tkdclub.memberdata.agedist[cat]]);
-        }
-    }
-    var data = new google.visualization.arrayToDataTable(preparedData, true);
+    // Only show age groups with members
+    var groups = Object.keys(ages).filter(function (group) { return ages[group] > 0; });
 
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_AGE_DIST'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-
-        legend: {
-            position: 'none'
-        },
-        chartArea: { left: 50, right: 20, top: 50, bottom: 40 },
-        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
-        vAxis: {
-            textStyle: { fontSize: 14, color: colors.text },
-            baselineColor: colors.text,
-            gridlines: { color: colors.line },
-            minorGridlines: { color: colors.minorLine }
-        }
-    };
-
-    var chart = new google.visualization.ColumnChart(document.getElementById("chart_agedist"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_agedist', 'bar', Joomla.Text._('COM_TKDCLUB_STATISTIC_AGE_DIST'), {
+        labels: groups,
+        datasets: [{
+            label: Joomla.Text._('COM_TKDCLUB_SIDEBAR_MEMBERS'),
+            data: groups.map(function (group) { return ages[group]; }),
+            backgroundColor: '#3366CC'
+        }]
+    });
 }
 
 /**
@@ -111,13 +70,6 @@ Tkdclub.drawMembercharts = function () {
 Tkdclub.writeMembers = function () {
 
     document.getElementById('tkdclub-members-allrows').textContent += ' ' + Tkdclub.memberdata.allrows;
-    document.getElementById('tkdclub-members-active').textContent += ' ' + Tkdclub.memberdata.active;
-    document.getElementById('tkdclub-members-inactive').textContent += ' ' + Tkdclub.memberdata.inactive;
-    document.getElementById('tkdclub-members-support').textContent += ' ' + Tkdclub.memberdata.support;
-
-    document.getElementById('tkdclub-members-female').textContent += ' ' + Tkdclub.memberdata.genderdist.female;
-    document.getElementById('tkdclub-members-male').textContent += ' ' + Tkdclub.memberdata.genderdist.male;
-
     document.getElementById('tkdclub-members-average').textContent += ' ' + Tkdclub.memberdata.average_age;
     var oldest_text = ' ' + Tkdclub.memberdata.oldest.name + ' (' + Tkdclub.memberdata.oldest.age_y + ')';
     document.getElementById('tkdclub-members-oldest').textContent += oldest_text;

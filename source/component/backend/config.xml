@@ -264,7 +264,12 @@
             name="statistics_years"
             label="COM_TKDCLUB_CONFIG_STATISTICS_YEARS"
             description="COM_TKDCLUB_CONFIG_STATISTICS_YEARS_DESC"
-            type="text" default="5" size="10" filter="integer"/>
+            type="list" default="5" filter="integer" validate="options">
+            <option value="3">COM_TKDCLUB_CONFIG_STATISTICS_YEARS_3</option>
+            <option value="5">COM_TKDCLUB_CONFIG_STATISTICS_YEARS_5</option>
+            <option value="10">COM_TKDCLUB_CONFIG_STATISTICS_YEARS_10</option>
+            <option value="0">COM_TKDCLUB_CONFIG_STATISTICS_YEARS_ALL</option>
+        </field>
 
     </fieldset>
     

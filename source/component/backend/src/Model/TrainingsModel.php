@@ -354,10 +354,6 @@ class TrainingsModel extends ListModel
             return false;
         }
 
-        // Restrict the training years to the last N years if set in component parameters
-        $max_years = ComponentHelper::getParams('com_tkdclub')->get('statistics_years', 5);
-        // $this->training_years = array_slice($this->training_years, 0, $max_years);
-
         // Initialise the container and some variables
         $trainingsdata = new \stdClass;
         $sum_data = array('trainings' => 0, 'average' => 0, 'types' => array(), 'parts' => array());
@@ -409,6 +405,9 @@ class TrainingsModel extends ListModel
         $data = $this->prepareParticipantsYearChart($data);
         $data->currency = ComponentHelper::getParams('com_tkdclub')->get('currency', '€');
 
+        // The number of years the charts start with, 0 means all years
+        $data->chart_years = (int) ComponentHelper::getParams('com_tkdclub')->get('statistics_years', 5);
+
         return $data;
     }
 
@@ -417,32 +416,8 @@ class TrainingsModel extends ListModel
      */
     public function prepareTrainingYearsChart(&$data)
     {
-        $chartdata = array();
-        $traintypes = array();
-        $currentyear = date('Y');
+        $data->TrainingYearsChart = $this->prepareYearsChart($data, 'types');
 
-        $chartdata[0][] = Text::_('COM_TKDCLUB_YEAR');
-
-        // First find all training - types in dataset
-        foreach ($data->sums['types'] as $type => $value) {
-            $chartdata[0][] = $type;
-            $traintypes[] = $type;
-        }
-
-        foreach ($data as $year => $value) {
-            $i = count($chartdata);
-            if (is_numeric($year) && $year >= ($currentyear - ComponentHelper::getParams('com_tkdclub')->get('statistics_years', 5))) {
-                $chartdata[$i][] = $year;
-                foreach ($traintypes as $traintype) {
-                    if (array_key_exists($traintype, $value['types'])) {
-                        $chartdata[$i][] = $value['types'][$traintype];
-                    } else {
-                        $chartdata[$i][] = 0;  // When there is no type set it to 0
-                    }
-                }
-            }
-        }
-        $data->TrainingYearsChart = $chartdata;
         return $data;
     }
 
@@ -451,26 +426,35 @@ class TrainingsModel extends ListModel
      */
     public function prepareParticipantsYearChart(&$data)
     {
-        $chartdata = array();
-        $chartdata[0] = $data->TrainingYearsChart[0]; // The same as in the TrainingsYearsChart
-        $currentyear = date('Y');
+        $data->ParticipantsYearChart = $this->prepareYearsChart($data, 'parts');
 
-        foreach ($data as $year => $value) {
-            $j = count($chartdata);
-            if (is_numeric($year) && $year >= ($currentyear - ComponentHelper::getParams('com_tkdclub')->get('statistics_years', 5))) {
-                $chartdata[$j][] = $year;
-                foreach ($this->training_types as $type) {
-                    if (array_key_exists($type, $data->{$year}['parts'])) {
-                        $chartdata[$j][] = $data->{$year}['parts'][$type];
-                    } else {
-                        $chartdata[$j][] = 0;
-                    }
-                }
+        return $data;
+    }
+
+    /**
+     * Prepare the rows for a chart with training types and years
+     *
+     * @param   object  $data  the data of all years
+     * @param   string  $key   the values to use, 'types' or 'parts'
+     *
+     * @return  array   the first row contains the training types, the others the year and the value for every type
+     */
+    private function prepareYearsChart($data, $key)
+    {
+        $traintypes = array_keys($data->sums['types']);
+        $chartdata  = array(array_merge(array(Text::_('COM_TKDCLUB_YEAR')), $traintypes));
+
+        foreach ($this->training_years as $year) {
+            $row = array($year);
+
+            foreach ($traintypes as $traintype) {
+                $row[] = $data->{$year}[$key][$traintype] ?? 0;  // When there is no value set it to 0
             }
+
+            $chartdata[] = $row;
         }
 
-        $data->ParticipantsYearChart = $chartdata;
-        return $data;
+        return $chartdata;
     }
 
     /**

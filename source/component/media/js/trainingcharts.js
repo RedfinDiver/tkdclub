@@ -8,125 +8,126 @@
 Tkdclub.colorsTypes = ["#ff6666", "#4d4dff", "#00cc00", "#ffff4d", "#cc00cc"];
 
 /**
+ * Prepares the data of the charts with training types and years
+ *
+ * The first row contains the training types, the other rows contain the year and the values of every type.
+ * Only the latest years are used, as many as selected above the charts, 0 means all years.
+ */
+Tkdclub.getYearsData = function (rows) {
+    var years = rows.slice(1);
+
+    if (Tkdclub.trainingsdata.chart_years > 0) {
+        years = years.slice(-Tkdclub.trainingsdata.chart_years);
+    }
+
+    return {
+        labels: years.map(function (row) { return String(row[0]); }),
+        datasets: rows[0].slice(1).map(function (type, i) {
+            var color = Tkdclub.colorsTypes[i % Tkdclub.colorsTypes.length];
+
+            return {
+                label: type,
+                data: years.map(function (row) { return row[i + 1]; }),
+                backgroundColor: color,
+                borderColor: color
+            };
+        })
+    };
+}
+
+/**
  * TRAININGS DISTRIBUTION chart
  */
 Tkdclub.drawTrainingsDistChart = function () {
-    var preparedData = [];
     var types = Tkdclub.trainingsdata.sums.types;
-    for (var type in types) {
 
-        preparedData.push([type, types[type]]);
-
-    }
-    var data = new google.visualization.arrayToDataTable(preparedData, true);
-
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAINTYPES_DIST'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        "colors": Tkdclub.colorsTypes,
-        sliceVisibilityThreshold: 0,
-        legend: { textStyle: { fontSize: 14, color: colors.text } },
-        pieSliceBorderColor: 'transparent',
-        chartArea: { width: '90%', height: '80%' }
-    };
-
-    var chart = new google.visualization.PieChart(document.getElementById("chart_trainingstypes"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_trainingstypes', 'pie', Joomla.Text._('COM_TKDCLUB_STATISTIC_TRAINTYPES_DIST'), {
+        labels: Object.keys(types),
+        datasets: [{ data: Object.values(types), backgroundColor: Tkdclub.colorsTypes }]
+    });
 }
 
 /**
  * TRAININGNUMBERS chart
  */
 Tkdclub.drawTrainingYearsChart = function () {
+    var data = Tkdclub.getYearsData(Tkdclub.trainingsdata.TrainingYearsChart);
+    data.datasets.forEach(function (dataset) { dataset.borderWidth = 0; });
 
-    var data = new google.visualization.arrayToDataTable(Tkdclub.trainingsdata.TrainingYearsChart, false);
-
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_YEAR'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        isStacked: true,
-        "colors": Tkdclub.colorsTypes,
-        legend: { position: 'top', maxLines: 3, textStyle: { fontSize: 14, color: colors.text } },
-        chartArea: { left: 50, right: 20, top: 100, bottom: 40 },
-        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
-        vAxis: {
-            minValue: 0,
-            textStyle: { fontSize: 14, color: colors.text },
-            baselineColor: colors.text,
-            gridlines: { color: colors.line },
-            minorGridlines: { color: colors.minorLine }
-        }
-    };
-
-    var chart = new google.visualization.ColumnChart(document.getElementById("chart_trainingyears"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_trainingyears', 'bar', Joomla.Text._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_YEAR'), data, { stacked: true });
 }
 
 /**
  * PARTICIPANTS PER TRAINING/YEAR chart
  */
 Tkdclub.drawParticipantsChart = function () {
+    var data = Tkdclub.getYearsData(Tkdclub.trainingsdata.ParticipantsYearChart);
 
-    var data = new google.visualization.arrayToDataTable(Tkdclub.trainingsdata.ParticipantsYearChart, false);
-
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_AVERAGE_PARTICIPANTS'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        "colors": Tkdclub.colorsTypes,
-        legend: { position: 'top', maxLines: 3, textStyle: { fontSize: 14, color: colors.text } },
-        chartArea: { left: 50, right: 20, top: 100, bottom: 40 },
-        hAxis: { textStyle: { fontSize: 14, color: colors.text } },
-        vAxis: {
-            minValue: 0,
-            textStyle: { fontSize: 14, color: colors.text },
-            baselineColor: colors.text,
-            gridlines: { color: colors.line },
-            minorGridlines: { color: colors.minorLine }
-        }
-    };
-
-    var chart = new google.visualization.LineChart(document.getElementById("chart_participants"));
-    chart.draw(data, options);
+    Tkdclub.drawChart('chart_participants', 'line', Joomla.Text._('COM_TKDCLUB_STATISTIC_AVERAGE_PARTICIPANTS'), data);
 }
+
+// Shows the chart with the trainers all trainings or the training types?
+Tkdclub.showTrainerTypes = false;
 
 /**
  * TRAININGS PER TRAINER chart, counts the trainings as trainer and as assistent
  */
 Tkdclub.drawTrainersChart = function () {
-    var data = new google.visualization.DataTable();
-    data.addColumn('string', '');
-    data.addColumn('number', Joomla.JText._('COM_TKDCLUB_SIDEBAR_TRAININGS'));
+    var trainers = Tkdclub.trainerdata || [];
+    var datasets;
 
-    for (var trainer of Tkdclub.trainerdata) {
-        data.addRow([trainer.trainer_name, trainer.sums.trainings]);
+    if (Tkdclub.showTrainerTypes) {
+        // One dataset for every type, in the same order and with the same colors as in the other charts
+        datasets = Object.keys(Tkdclub.trainingsdata.sums.types).map(function (type, i) {
+            return {
+                label: type,
+                data: trainers.map(function (trainer) {
+                    var sums = trainer.sums.types[type];
+                    return sums ? sums.trainings : 0;
+                }),
+                backgroundColor: Tkdclub.colorsTypes[i % Tkdclub.colorsTypes.length]
+            };
+        });
+    } else {
+        datasets = [{
+            label: Joomla.Text._('COM_TKDCLUB_SIDEBAR_TRAININGS'),
+            data: trainers.map(function (trainer) { return trainer.sums.trainings; }),
+            backgroundColor: '#3366CC'
+        }];
     }
 
-    var colors = Tkdclub.getChartColors();
-    var options = {
-        backgroundColor: 'transparent',
-        title: Joomla.JText._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_TRAINER'),
-        titleTextStyle: { fontSize: 16, color: colors.text },
-        "colors": ["#3366CC"],
-        legend: { position: 'none' },
-        chartArea: { left: 70, right: 20, top: 50, bottom: 140 },
-        hAxis: { slantedText: true, slantedTextAngle: 45, textStyle: { fontSize: 14, color: colors.text } },
-        vAxis: {
-            minValue: 0,
-            textStyle: { fontSize: 14, color: colors.text },
-            baselineColor: colors.text,
-            gridlines: { color: colors.line },
-            minorGridlines: { color: colors.minorLine }
-        }
-    };
+    Tkdclub.drawChart('chart_trainers', 'bar', Joomla.Text._('COM_TKDCLUB_STATISTIC_TRAININGS_PER_TRAINER'), {
+        labels: trainers.map(function (trainer) { return trainer.trainer_name; }),
+        datasets: datasets
+    }, { stacked: Tkdclub.showTrainerTypes, rotation: 45 });
+}
 
-    var chart = new google.visualization.ColumnChart(document.getElementById("chart_trainers"));
-    chart.draw(data, options);
+/**
+ * Selects the number of years in the charts, the component parameters contain the number to start with
+ */
+Tkdclub.initChartYears = function () {
+    document.querySelectorAll('#tkdclub-chartyears input').forEach(function (input) {
+        input.checked = Number(input.value) === Tkdclub.trainingsdata.chart_years;
+
+        input.addEventListener('change', function () {
+            Tkdclub.trainingsdata.chart_years = Number(input.value);
+            Tkdclub.drawTrainingYearsChart();
+            Tkdclub.drawParticipantsChart();
+        });
+    });
+}
+
+/**
+ * Switches the chart with the trainers between all trainings and the training types
+ */
+Tkdclub.initTrainerTypesButton = function () {
+    var button = document.getElementById('tkdclub-trainertypes');
+
+    button.addEventListener('click', function () {
+        Tkdclub.showTrainerTypes = !Tkdclub.showTrainerTypes;
+        button.textContent = Joomla.Text._(Tkdclub.showTrainerTypes ? 'COM_TKDCLUB_STATISTIC_SHOW_ALL' : 'COM_TKDCLUB_STATISTIC_SHOW_TYPES');
+        Tkdclub.drawTrainersChart();
+    });
 }
 
 /**
@@ -151,14 +152,6 @@ Tkdclub.writeTrainings = function () {
     for (var i = 0; i < l; i++) {
         unpaid += trainerdata[i]['sums']['unpaid'];
         unpaid_sum += trainerdata[i]['sums']['unpaid_sum'];
-    }
-
-    // One line with the number of trainings for every type
-    for (var type in Tkdclub.trainingsdata.sums.types) {
-        var line = document.createElement('div');
-        line.className = 'stats-text';
-        line.textContent = type + ': ' + Tkdclub.trainingsdata.sums.types[type];
-        document.getElementById('tkdclub-trainingtypes').appendChild(line);
     }
 
     document.getElementById('tkdclub-unpaidtrainings').textContent += ' ' + unpaid;

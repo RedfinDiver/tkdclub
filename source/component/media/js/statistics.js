@@ -7,9 +7,6 @@
 // Namespace
 Tkdclub = {};
 
-// Load google charts
-google.charts.load("current", { "packages": ["corechart"] });
-
 // Function to get all data with AJAX syncro call
 Tkdclub.getData = function (controller, task, varname = controller) {
     var url = 'index.php?option=com_tkdclub&task='
@@ -33,40 +30,150 @@ Tkdclub.getChartColors = function () {
     var rgb = getComputedStyle(document.body).color.match(/[\d.]+/g).map(Number);
     var dark = (rgb[0] + rgb[1] + rgb[2]) / 3 > 127;
 
-    return dark ? { text: '#dee2e6', line: '#5c636a', minorLine: '#343a40' }
-                : { text: '#333333', line: '#cccccc', minorLine: '#ebebeb' };
+    return dark ? { text: '#dee2e6', line: '#495057' } : { text: '#333333', line: '#dddddd' };
+}
+
+// All charts by the id of their container
+Tkdclub.charts = {};
+
+/**
+ * Draws a chart and replaces an existing one. The size is adjusted by Chart.js, even when the tab was hidden.
+ *
+ * @param  id       the id of the container
+ * @param  type     pie, bar or line
+ * @param  title    the title above the chart
+ * @param  data     labels and datasets, see https://www.chartjs.org/docs/latest/
+ * @param  options  additional options for this chart
+ */
+Tkdclub.drawChart = function (id, type, title, data, options = {}) {
+    var container = document.getElementById(id);
+    var colors = Tkdclub.getChartColors();
+
+    if (Tkdclub.charts[id]) {
+        Tkdclub.charts[id].destroy();
+    }
+
+    var canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', title);
+    container.replaceChildren(canvas);
+
+    // Use the font of the template
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.size = 14;
+
+    var config = {
+        type: type,
+        data: data,
+        options: {
+            animation: false,
+            maintainAspectRatio: false,
+            color: colors.text,
+            locale: document.documentElement.lang || undefined,
+            plugins: {
+                title: { display: true, text: title, align: 'start', color: colors.text, font: { size: 16 } },
+                legend: { align: 'start', labels: { color: colors.text } }
+            }
+        }
+    };
+
+    if (type === 'pie') {
+        Tkdclub.setPieOptions(config.options, container);
+    } else {
+        // Long labels would be cut off on small screens, so they are vertical there
+        var getRotation = function (context) {
+            return options.rotation && context.chart.width < 500 ? 90 : options.rotation || 0;
+        };
+
+        config.options.plugins.legend.display = data.datasets.length > 1;
+
+        // Show all parts of a stacked bar and their sum in the tooltip
+        if (options.stacked) {
+            config.options.interaction = { mode: 'index' };
+            config.options.plugins.tooltip = {
+                filter: function (item) { return item.raw > 0; },
+                callbacks: {
+                    footer: function (items) {
+                        var sum = items.reduce(function (a, item) { return a + item.raw; }, 0);
+                        return Joomla.Text._('COM_TKDCLUB_STATISTIC_ALL') + ': ' + sum.toLocaleString(config.options.locale);
+                    }
+                }
+            };
+        }
+
+        config.options.scales = {
+            x: {
+                stacked: !!options.stacked,
+                grid: { display: false },
+                border: { color: colors.text },
+                ticks: { color: colors.text, autoSkip: false, minRotation: getRotation, maxRotation: 90 }
+            },
+            y: {
+                stacked: !!options.stacked,
+                beginAtZero: true,
+                grid: { color: colors.line },
+                border: { display: false },
+                ticks: { color: colors.text }
+            }
+        };
+    }
+
+    Tkdclub.charts[id] = new Chart(canvas, config);
+
+    // The numbers in the legend are only painted, make them available for screen readers too
+    if (type === 'pie') {
+        var items = Tkdclub.charts[id].legend.legendItems.map(function (item) { return item.text; });
+        canvas.setAttribute('aria-label', title + ': ' + items.join(', '));
+    }
 }
 
 /**
- * Draws the charts of a container as soon as it is visible, charts can't be drawn properly in a hidden tab.
- *
- * They are drawn again when the available width changes, e.g. by resizing the window, toggling the sidebar
- * or coming back from another tab, and when the template switches between light and dark mode.
+ * Adds the options for pie charts: the number and the share of every slice are shown in the legend and in the tooltip
  */
-Tkdclub.observeCharts = function (id, draw) {
-    var container = document.getElementById(id);
-    var width = container.offsetWidth;
-    var timer;
+Tkdclub.setPieOptions = function (options, container) {
+    var getNumbers = function (chart, index) {
+        var values = chart.data.datasets[0].data;
+        var sum = values.reduce(function (a, b) { return a + b; }, 0);
 
-    if (width > 0) {
-        draw();
-    }
+        var share = (sum ? values[index] / sum : 0)
+            .toLocaleString(options.locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-    new ResizeObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-            // The width is 0 as long as the tab is hidden
-            if (container.offsetWidth > 0 && container.offsetWidth !== width) {
-                width = container.offsetWidth;
-                draw();
+        return values[index].toLocaleString(options.locale) + ' / ' + share;
+    };
+
+    // There is no space beside the pie on small screens
+    var getPosition = function (width) {
+        return width < 600 ? 'top' : 'right';
+    };
+
+    options.borderWidth = 0;
+    options.plugins.legend.position = getPosition(container.clientWidth);
+    options.plugins.legend.labels.generateLabels = function (chart) {
+        return Chart.overrides.pie.plugins.legend.labels.generateLabels(chart).map(function (item) {
+            item.text += ' (' + getNumbers(chart, item.index) + ')';
+            return item;
+        });
+    };
+    options.plugins.tooltip = {
+        callbacks: {
+            label: function (context) {
+                return ' ' + getNumbers(context.chart, context.dataIndex);
             }
-        }, 150);
-    }).observe(container);
+        }
+    };
+    options.onResize = function (chart, size) {
+        chart.options.plugins.legend.position = getPosition(size.width);
+    };
+}
 
-    new MutationObserver(function () {
-        // Charts in a hidden tab are drawn when the tab is shown again
-        container.offsetWidth > 0 ? draw() : width = 0;
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'data-color-scheme'] });
+/**
+ * Draws the charts and draws them again when the template switches between light and dark mode
+ */
+Tkdclub.showCharts = function (draw) {
+    draw();
+
+    new MutationObserver(draw)
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'data-color-scheme'] });
 }
 
 /**
@@ -78,9 +185,7 @@ Tkdclub.displayMembercharts = function () {
     var loader = document.querySelector('#memberdata-loader');
 
     if (Tkdclub.memberdata) {
-        google.charts.setOnLoadCallback(function () {
-            Tkdclub.observeCharts('memberdata', Tkdclub.drawMembercharts);
-        });
+        Tkdclub.showCharts(Tkdclub.drawMembercharts);
         Tkdclub.writeMembers();
     } else {
         while (memberdiv.firstChild) {
@@ -102,10 +207,10 @@ Tkdclub.displayTrainingscharts = function () {
     var loader = document.querySelector('#trainingsdata-loader');
 
     if (Tkdclub.trainingsdata) {
-        google.charts.setOnLoadCallback(function () {
-            Tkdclub.observeCharts('trainingsdata', Tkdclub.drawTrainingcharts);
-        });
+        Tkdclub.showCharts(Tkdclub.drawTrainingcharts);
         Tkdclub.writeTrainings();
+        Tkdclub.initTrainerTypesButton();
+        Tkdclub.initChartYears();
     } else {
         while (trainingsdiv.firstChild) {
             trainingsdiv.removeChild(trainingsdiv.firstChild);

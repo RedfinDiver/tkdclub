@@ -136,14 +136,37 @@ div.stats-row {
   margin-bottom: 30px;
 }
 
+/* A subtle line between the charts, the color fits to light and dark mode */
+.stats-row + .stats-row,
+.stats-filter {
+  border-top: 1px solid rgba(128, 128, 128, 0.35);
+  padding-top: 30px;
+}
+
+.stats-filter {
+  margin: 0 calc(var(--gutter-x, 1rem) * -0.5) 1rem;
+  padding-left: calc(var(--gutter-x, 1rem) * 0.5);
+}
+
 .stats-chart {
   height: 400px;
-  overflow: hidden;
+  position: relative;
 }
 
 .stats-text {
   font-size: 1.1rem;
   padding: 5px 0 5px 20px;
+}
+
+/* The outline buttons of the template are not readable in dark mode */
+#tkdclub-chartyears .btn {
+  color: inherit;
+  border-color: currentColor;
+}
+
+#tkdclub-chartyears .btn-check:checked + .btn {
+  color: #fff;
+  background-color: #2a69b8;
 }
 
 /* The wide table scrolls on its own and doesn't widen the whole page */
